@@ -22,15 +22,18 @@
     <OutputFile>output\purplepen-setup.exe</OutputFile>
     <!-- Define the log file -->
     <LogFile>output\InnoBuild.log</LogFile>
-	<!-- Old PurplePen non-Avalonia build -->
-	<InnoProjectFile355>PurplePen_355.iss</InnoProjectFile355>
-	<OutputFile355>output\purplepen-setup-355.exe</OutputFile355>
-	<LogFile355>output\InnoBuild-355.log</LogFile355>
+    <!-- Old PurplePen non-Avalonia build -->
+    <InnoProjectFile355>PurplePen_355.iss</InnoProjectFile355>
+    <OutputFile355>output\purplepen-setup-355.exe</OutputFile355>
+    <LogFile355>output\InnoBuild-355.log</LogFile355>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- Build order: Innosetup must build after PurplePen and FontInstaller -->
     <ProjectReference Include="..\PurplePen\PurplePen.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\AvPurplePen\AvPurplePen.csproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
     <ProjectReference Include="..\FontInstaller\FontInstaller.csproj">
@@ -43,7 +46,6 @@
 
   <ItemGroup>
     <None Include="$(InnoProjectFile)" />
-    <None Include="$(InnoProjectFile355)" />
     <None Include="CodeDependencies.iss" />
     <None Include="compile-setup.bat" />
     <None Include="create-setup.bat" />
@@ -62,18 +64,38 @@
     <Exec Command="&quot;$(InnoCompiler)&quot; &quot;$(InnoProjectFile)&quot; &gt; &quot;$(LogFile)&quot;" />
   </Target>
 
-	<Target Name="RunInnoSetup" AfterTargets="Build" DependsOnTargets="PrepareOutputDirectory" Inputs="@(InputFile)" Outputs="$(OutputFile355)">
-		<Message Importance="high" Text="Running Inno Setup; log in $(LogFile355)" />
-		<Exec Command="&quot;$(InnoCompiler)&quot; &quot;$(InnoProjectFile355)&quot; &gt; &quot;$(LogFile355)&quot;" />
-	</Target>
-
-  <Target Name="PrepareOutputDirectory">
-    <MakeDir Directories="output" />
-  </Target>
-
   <Target Name="CleanInno" AfterTargets="Clean">
     <Delete Files="$(OutputFile)" />
     <Delete Files="$(LogFile)" />
+  </Target>
+
+  <ItemGroup>
+    <None Include="$(InnoProjectFile355)" />
+    <None Include="CodeDependencies.iss" />
+    <None Include="compile-setup_355.bat" />
+    <None Include="create-setup_355.bat" />
+    <None Include="scripts\**\*.iss" Link="scripts\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Input files: if any of these change, the installer will be rebuilt -->
+    <InputFile Include="$(InnoProjectFile355)" />
+    <InputFile Include="CodeDependencies.iss" />
+    <InputFile Include="scripts\**\*.iss" />
+  </ItemGroup>
+  
+  <Target Name="RunInnoSetup355" AfterTargets="Build" DependsOnTargets="PrepareOutputDirectory" Inputs="@(InputFile)" Outputs="$(OutputFile355)">
+    <Message Importance="high" Text="Running Inno Setup; log in $(LogFile355)" />
+    <Exec Command="&quot;$(InnoCompiler)&quot; &quot;$(InnoProjectFile355)&quot; &gt; &quot;$(LogFile355)&quot;" />
+  </Target>
+
+  <Target Name="CleanInno355" AfterTargets="Clean">
+    <Delete Files="$(OutputFile355)" />
+    <Delete Files="$(LogFile355)" />
+  </Target>
+
+  <Target Name="PrepareOutputDirectory">
+    <MakeDir Directories="output" />
   </Target>
 
 </Project>

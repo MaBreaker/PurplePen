@@ -36,8 +36,7 @@
   <Folder Name="/Installer/">
     <Project Path="FontInstaller/FontInstaller.csproj" Id="699739ca-2c69-4b80-b69f-3e351da2ba1f" />
     <Project Path="Innosetup/Innosetup.csproj">
-      <Build Solution="Debug|Any CPU" Project="false" />
-      <Build Solution="StorePkg|Any CPU" Project="false" />
+      <Build Solution="*|Any CPU" Project="false" />
     </Project>
     <Project Path="Installer/LinuxInstaller/LinuxInstaller.csproj" Id="f449c4cf-397b-4557-8fb6-a5f900aa39fb">
       <BuildType Solution="StorePkg|*" Project="Release" />

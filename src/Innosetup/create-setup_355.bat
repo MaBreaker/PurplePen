@@ -3,10 +3,10 @@
 set INNOSETUP_EXECUTABLE="C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 set INNOSETUP_FILE=PurplePen_355.iss
 set PROJECT_FILE=..\PurplePen\PurplePen.csproj
-set PDFCONVERTER_PROJECT_FILE=..\PdfConverter\PdfConverter.csproj
+rem set PDFCONVERTER_PROJECT_FILE=..\PdfConverter\PdfConverter.csproj
 set RUNTIME_IDENTIFIER=win-x64
 set CONFIGURATION=Release
-set TARGET_FRAMEWORK=net10.0
+set TARGET_FRAMEWORK=net10.0-windows
 set SELF_CONTAINED=true
 set PUBLISH_READYTORUN=false
 
@@ -24,17 +24,9 @@ rmdir /s /q publish 2>nul
 
 mkdir publish
 mkdir publish\Main_355
-mkdir publish\PdfConverter
+rem mkdir publish\PdfConverter
 
-dotnet publish "%PROJECT_FILE%" --configuration "%CONFIGURATION%" --runtime "%RUNTIME_IDENTIFIER%" --framework "%TARGET_FRAMEWORK%-windows" --self-contained "%SELF_CONTAINED%" --output "publish\Main_355" -p:PublishReadyToRun="%PUBLISH_READYTORUN%" -p:UseAppHost=true -p:DebugType=none --nologo
-
-if errorlevel 1 (
-    echo.
-    echo ERROR: dotnet publish failed. Setup was not created.
-    exit /b 1
-)
-
-dotnet publish "%PDFCONVERTER_PROJECT_FILE%" --configuration "%CONFIGURATION%" --runtime "%RUNTIME_IDENTIFIER%" --framework "%TARGET_FRAMEWORK%" --self-contained "%SELF_CONTAINED%" --output "publish\PdfConverter" -p:PublishReadyToRun="%PUBLISH_READYTORUN%" -p:UseAppHost=true -p:DebugType=none --nologo
+dotnet publish "%PROJECT_FILE%" --configuration "%CONFIGURATION%" --runtime "%RUNTIME_IDENTIFIER%" --framework "%TARGET_FRAMEWORK%" --self-contained "%SELF_CONTAINED%" --output "publish\Main_355" -p:PublishReadyToRun="%PUBLISH_READYTORUN%" -p:UseAppHost=true -p:DebugType=none --nologo
 
 if errorlevel 1 (
     echo.
@@ -42,8 +34,16 @@ if errorlevel 1 (
     exit /b 1
 )
 
-copy publish\PdfConverter\PdfConverter*.* publish\Main_355
-copy publish\PdfConverter\Pdfium*.* publish\Main_355
+rem dotnet publish "%PDFCONVERTER_PROJECT_FILE%" --configuration "%CONFIGURATION%" --runtime "%RUNTIME_IDENTIFIER%" --framework "%TARGET_FRAMEWORK%" --self-contained "%SELF_CONTAINED%" --output "publish\PdfConverter" -p:PublishReadyToRun="%PUBLISH_READYTORUN%" -p:UseAppHost=true -p:DebugType=none --nologo
+
+rem if errorlevel 1 (
+rem     echo.
+rem     echo ERROR: dotnet publish failed. Setup was not created.
+rem     exit /b 1
+rem )
+
+rem copy publish\PdfConverter\PdfConverter*.* publish\Main_355
+rem copy publish\PdfConverter\Pdfium*.* publish\Main_355
 
 dotnet run --file "%GETVERSION_SOURCE%" -- batch "%VERSION_DLL%" > "%VERSION_SCRIPT%"
 

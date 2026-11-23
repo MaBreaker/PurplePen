@@ -740,6 +740,7 @@ MinVersion=6.1sp1
 PrivilegesRequired=admin
 
 ;These were turned on in the sample for the bootstrapper, but I turned them off again.
+; 
 ;ArchitecturesAllowed=x86 x64 ia64
 
 ; ArchitecturesInstallIn64BitMode is deliberately NOT set. Staying in 32-bit

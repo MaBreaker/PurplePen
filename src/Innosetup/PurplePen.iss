@@ -791,7 +791,7 @@ Source: "{#BuildDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#BuildDir}\*.config"; DestDir: "{app}"; Flags: ignoreversion 
 Source: "{#BuildDir}\*.json"; DestDir: "{app}"; Flags: ignoreversion 
 #ifdef VisualStudio
-Source: "{#BuildDir}\runtimes\win\lib\net10.0\*.dll"; DestDir: "{app}\runtimes\win\lib\net10.0"; Flags: ignoreversion recursesubdirs createallsubdirs
+;Source: "{#BuildDir}\runtimes\win\lib\net10.0\*.dll"; DestDir: "{app}\runtimes\win\lib\net10.0"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#BuildDir}\runtimes\win-x64\native\*.dll"; DestDir: "{app}\runtimes\win-x64\native"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#BuildDir}\runtimes\win-x86\native\*.dll"; DestDir: "{app}\runtimes\win-x86\native"; Flags: ignoreversion recursesubdirs createallsubdirs
 #endif
