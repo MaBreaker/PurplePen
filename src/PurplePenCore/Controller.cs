@@ -4077,10 +4077,13 @@ namespace PurplePen
         public void BeginAddImageSpecialMode(string fileName)
         {
             IGraphicsBitmap graphicsBitmap = null;
+            byte[] imageData = null;
 
             bool success = HandleExceptions(
                 delegate {
-                    using (Stream stream = new FileStream(fileName, FileMode.Open, FileAccess.Read)) {
+                    // Read the raw bytes once, so the exact original data is stored with the special.
+                    imageData = File.ReadAllBytes(fileName);
+                    using (Stream stream = new MemoryStream(imageData, false)) {
                         graphicsBitmap = Services.BitmapLoader.ReadBitmapFromStream(stream);
                     }
                 },
@@ -4092,7 +4095,7 @@ namespace PurplePen
                     rect => new ImageCourseObj(Id<Special>.None, 1.0F, GetCourseAppearance(),
                                              new PointF[] { rect.Location, new PointF(rect.Right, rect.Bottom) },
                                              imageName, graphicsBitmap),
-                    rect => ChangeEvent.AddImageSpecial(eventDB, rect, graphicsBitmap, imageName)
+                    rect => ChangeEvent.AddImageSpecial(eventDB, rect, graphicsBitmap, imageData, imageName)
                     ));
             }
         }
@@ -4266,6 +4269,24 @@ namespace PurplePen
             DefaultCommandMode();
         }
 
+        // Returns true if the symbol DB is using a symbols.xml file outside the application directory (as it does after
+        // the Copy Symbols.xml or Open Other Symbols.xml commands), false if it is still using a file inside the application
+        // directory or a subdirectory of it (such as the installed symbols.xml it starts with). Translation commands
+        // should only change an external file, never the installed one.
+        public bool SymbolDBIsExternal()
+        {
+            string appDirectory = Path.GetFullPath(Path.GetDirectoryName(Util.GetFileInAppDirectory("symbols.xml")));
+            string symbolFile = Path.GetFullPath(symbolDB.FileName);
+
+            if (!Path.EndsInDirectorySeparator(appDirectory)) {
+                appDirectory += Path.DirectorySeparatorChar;
+            }
+
+            // Linux file systems are case-sensitive; Windows and macOS ones normally are not.
+            StringComparison comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+            return !symbolFile.StartsWith(appDirectory, comparison);
+        }
+
         // Add a new localization language for descriptions. This is a debug-level command.
         public void AddDescriptionLanguage(SymbolLanguage symbolLanguage, string langIdCopyFrom)
         {
@@ -4283,12 +4304,43 @@ namespace PurplePen
             localizer.CustomizeDescriptionTexts(symbolTexts);
         }
 
-        // Merge another symbols.xml
-        public void MergeSymbolsXml(string filename, string langId)
+        // Merge the texts for one language from another symbols.xml into the current one, replacing the texts the
+        // current file has for that language. This is a debug-level command used for translation. Returns false
+        // (after telling the user) if a file could not be read or written, or was not a valid symbols file.
+        public async Task<bool> MergeSymbolsXml(string filename, string langId)
         {
             DescriptionLocalize localizer = new DescriptionLocalize(symbolDB);
 
-            localizer.MergeSymbolsFile(filename, langId);
+            try {
+                localizer.MergeSymbolsFile(filename, langId);
+            }
+            catch (Exception e) {
+                await ui.ErrorMessage(e.Message);
+                return false;
+            }
+
+            // Descriptions may have changed if the merged language is the one shown.
+            ForceChangeUpdate(true);
+            return true;
+        }
+
+        // Switch the symbols.xml file used by the symbol DB to a different file. This is a debug-level
+        // command used for translation. If copyExisting is true, the current symbols.xml is copied to newFileName;
+        // otherwise newFileName must exist and the symbols are reread from it. Either way, later changes made by the
+        // translation commands go to newFileName. Returns false (after telling the user) if it failed.
+        public async Task<bool> SwitchSymbolsXml(string newFileName, bool copyExisting)
+        {
+            try {
+                symbolDB.SwitchFilename(newFileName, copyExisting);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is XmlFileFormatException || e is System.Xml.XmlException) {
+                await ui.ErrorMessage(e.Message);
+                return false;
+            }
+
+            // Descriptions may have changed if the symbols were reread.
+            ForceChangeUpdate(true);
+            return true;
         }
 
         public string GetDescriptionStandard()

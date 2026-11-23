@@ -1,4 +1,4 @@
-/* Copyright (c) 2006-2008, Peter Golde
+﻿/* Copyright (c) 2006-2008, Peter Golde
  * All rights reserved.
  * 
  * Redistribution and use in source and binary forms, with or without 
@@ -2173,7 +2173,7 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
                 new string[1] { TestUtil.GetTestFile("controller\\ocad_create12\\Course 2.ocd") },
                 new string[1] { TestUtil.GetTestFile("controller\\ocad_create12\\Course 2_expected.txt") },
                 new string[] { TestUtil.GetTestFile("controller\\ocad_create12\\mrsneeze.jpg"), TestUtil.GetTestFile("controller\\ocad_create12\\flower.gif") },
-                new string[] { TestUtil.GetTestFile("controller\\ocad_create12\\mrsneeze_expected.png"), TestUtil.GetTestFile("controller\\ocad_create12\\flower_expected.png") });
+                new string[] { TestUtil.GetTestFile("controller\\ocad_create12\\mrsneeze_expected.jpg"), TestUtil.GetTestFile("controller\\ocad_create12\\flower_expected.png") });
         }
 
         [TestMethod]
@@ -2202,8 +2202,19 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
                 new string[] { TestUtil.GetTestFile("controller\\ocad_create13\\mrsneeze_expected.jpg"), 
                                TestUtil.GetTestFile("controller\\ocad_create13\\Water lilies_expected.jpg"), 
                                TestUtil.GetTestFile("controller\\ocad_create13\\Winter_expected.jpg"), 
-                               TestUtil.GetTestFile("controller\\ocad_create13\\Winter(1)_expected.jpg") 
+                               TestUtil.GetTestFile("controller\\ocad_create13\\Winter(1)_expected.jpg")
                 });
+
+            // The image files should be the original image bytes, written unchanged (not re-encoded).
+            int imageCount = 0;
+            foreach (Special special in controller.GetEventDB().AllSpecials) {
+                if (special.kind == SpecialKind.Image) {
+                    ++imageCount;
+                    Assert.IsNotNull(special.imageData);
+                    CollectionAssert.AreEqual(special.imageData, File.ReadAllBytes(Path.Combine(settings.outputDirectory, special.text)));
+                }
+            }
+            Assert.AreEqual(4, imageCount);
         }
 
         [TestMethod]
@@ -2719,6 +2730,64 @@ Code:           layer:12  control:4  scale:1  text:GO  top-left:(38.29,-16.89)
 
             controller.SelectTab(1);
             Assert.IsTrue(controller.HasVariations);
+        }
+
+        // SymbolDBIsExternal is false for the installed symbols.xml (or any file under the app directory),
+        // and true after switching to a copy outside it.
+        [TestMethod]
+        public async Task SymbolDBIsExternal()
+        {
+            Assert.IsFalse(controller.SymbolDBIsExternal());
+
+            string appSubdirFile = Util.GetFileInAppDirectory(Path.Combine("SymbolDBIsExternalTest", "symbols.xml"));
+            string tempFile = Path.Combine(Path.GetTempPath(), $"SymbolDBIsExternal_{Guid.NewGuid():N}.xml");
+            try {
+                Assert.IsTrue(await controller.SwitchSymbolsXml(tempFile, true));
+                Assert.IsTrue(controller.SymbolDBIsExternal());
+
+                Directory.CreateDirectory(Path.GetDirectoryName(appSubdirFile));
+                Assert.IsTrue(await controller.SwitchSymbolsXml(appSubdirFile, true));
+                Assert.IsFalse(controller.SymbolDBIsExternal());
+            }
+            finally {
+                File.Delete(tempFile);
+                if (Directory.Exists(Path.GetDirectoryName(appSubdirFile))) {
+                    Directory.Delete(Path.GetDirectoryName(appSubdirFile), true);
+                }
+            }
+        }
+
+        // MergeSymbolsXml reports an error and returns false for a missing or invalid file, leaving the
+        // symbols file alone, and returns true after merging a valid one.
+        [TestMethod]
+        public async Task MergeSymbolsXmlErrors()
+        {
+            string tempFile = Path.Combine(Path.GetTempPath(), $"MergeSymbolsXml_{Guid.NewGuid():N}.xml");
+            string badFile = Path.Combine(Path.GetTempPath(), $"MergeSymbolsXmlBad_{Guid.NewGuid():N}.xml");
+            try {
+                Assert.IsTrue(await controller.SwitchSymbolsXml(tempFile, true));
+                byte[] original = File.ReadAllBytes(tempFile);
+
+                // Missing file.
+                Assert.IsFalse(await controller.MergeSymbolsXml(badFile, "fr"));
+                StringAssert.StartsWith(ui.output.ToString(), "ERROR: ");
+
+                // Not XML.
+                File.WriteAllText(badFile, "this is not XML");
+                ui.output = new StringWriter();
+                Assert.IsFalse(await controller.MergeSymbolsXml(badFile, "fr"));
+                StringAssert.StartsWith(ui.output.ToString(), "ERROR: ");
+                CollectionAssert.AreEqual(original, File.ReadAllBytes(tempFile));
+
+                // Valid file: no error.
+                ui.output = new StringWriter();
+                Assert.IsTrue(await controller.MergeSymbolsXml(TestUtil.GetTestFile("desclocalize\\symbols-to-merge.xml"), "fr"));
+                Assert.AreEqual("", ui.output.ToString());
+            }
+            finally {
+                File.Delete(tempFile);
+                File.Delete(badFile);
+            }
         }
 
 

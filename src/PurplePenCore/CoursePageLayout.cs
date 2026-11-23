@@ -105,7 +105,6 @@ namespace PurplePen
             // Go through each course and lay it out, then add to the page list.
             foreach (CourseDesignator courseDesignator in courseDesignators) {
                 pages.AddRange(LayoutOptimizedCourse(courseDesignator));
-                pages[pages.Count - 1].lastPageOfCourseOrPart = true;
             }
 
             return pages;

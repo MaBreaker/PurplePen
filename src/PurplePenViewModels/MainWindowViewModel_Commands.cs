@@ -3028,7 +3028,7 @@ namespace PurplePen.ViewModels
         /// Executes the Translate/Add Description Language command.
         /// </summary>
         [RelayCommand]
-        private void AddDescriptionLanguage()
+        private async Task AddDescriptionLanguage()
         {
 #if !PORTING
             DebugUI.NewLanguage newLanguageDialog = new NewLanguage(symbolDB);
@@ -3040,6 +3040,24 @@ namespace PurplePen.ViewModels
                     newLanguageDialog.CaseModifiers,
                     newLanguageDialog.CaseModifiers ? newLanguageDialog.Cases.Split(new string[] { ",", " " }, StringSplitOptions.RemoveEmptyEntries) : new string[0]);
                 controller.AddDescriptionLanguage(symLanguage, newLanguageDialog.CopyFromLangId);
+                controller.SetDescriptionLanguage(symLanguage.LangId);
+            }
+#else
+            if (controller == null) { return; }
+
+            // Adding a language changes the symbols.xml file, so it must not be the installed one.
+            if (!controller.SymbolDBIsExternal()) {
+                await InfoMessage(MiscText.MustUseExternalSymbolsXml);
+                return;
+            }
+
+            AddDescriptionLanguageDialogViewModel vm = new AddDescriptionLanguageDialogViewModel {
+                SymbolDB = symbolDB,
+            };
+
+            if (await Services.DialogService.ShowDialogAsync(vm) && vm.CopyFromLangId != null) {
+                SymbolLanguage symLanguage = vm.SymbolLanguage;
+                controller.AddDescriptionLanguage(symLanguage, vm.CopyFromLangId);
                 controller.SetDescriptionLanguage(symLanguage.LangId);
             }
 #endif
@@ -3069,6 +3087,12 @@ namespace PurplePen.ViewModels
 #else
             if (controller == null) { return; }
 
+            // Adding translated texts changes the symbols.xml file, so it must not be the installed one.
+            if (!controller.SymbolDBIsExternal()) {
+                await InfoMessage(MiscText.MustUseExternalSymbolsXml);
+                return;
+            }
+
             CustomSymbolTextDialogViewModel vm = new CustomSymbolTextDialogViewModel {
                 UseAsLocalizeTool = true,
                 SymbolDB = symbolDB,
@@ -3086,7 +3110,7 @@ namespace PurplePen.ViewModels
         /// Executes the Translate/Merge Symbols command.
         /// </summary>
         [RelayCommand]
-        private void MergeSymbols()
+        private async Task MergeSymbols()
         {
 #if !PORTING
             OpenFileDialog openFile = new OpenFileDialog();
@@ -3098,7 +3122,81 @@ namespace PurplePen.ViewModels
             }
 
             openFile.Dispose();
+#else
+            if (controller == null) { return; }
+
+            // Merging changes the symbols.xml file, so it must not be the installed one.
+            if (!controller.SymbolDBIsExternal()) {
+                await InfoMessage(MiscText.MustUseExternalSymbolsXml);
+                return;
+            }
+
+            // Ask for the symbols.xml file to merge from.
+            FileOpenSingleViewModel openVm = new FileOpenSingleViewModel {
+                FileFilters = MiscText.SymbolsXmlFileFilter,
+                InitialFileFilterIndex = 1,
+                InitialDirectory = System.IO.Path.GetDirectoryName(symbolDB.FileName),
+            };
+            if (!await Services.DialogService.ShowDialogAsync(openVm) || openVm.SelectedFile == null) {
+                return;
+            }
+
+            // Ask for the language to import, starting with the current description language.
+            InputBoxDialogViewModel inputVm = new InputBoxDialogViewModel {
+                Title = MiscText.MergeSymbolsTitle,
+                Prompt = MiscText.MergeSymbolsLanguagePrompt,
+                Text = controller.GetDescriptionLanguage(),
+                AllowEmpty = false,
+            };
+            if (!await Services.DialogService.ShowDialogAsync(inputVm)) {
+                return;
+            }
+
+            await controller.MergeSymbolsXml(openVm.SelectedFile, inputVm.Text.Trim());
 #endif
+        }
+
+        /// <summary>
+        /// Executes the Translate/Copy Symbols.xml command. Asks for a file name, copies the current
+        /// symbols.xml there, and uses the copy for subsequent translation commands.
+        /// </summary>
+        [RelayCommand]
+        private async Task CopySymbolsXml()
+        {
+            if (controller == null) { return; }
+
+            FileSaveViewModel saveVm = new FileSaveViewModel {
+                FileFilters = MiscText.SymbolsXmlFileFilter,
+                FileFilterIndex = 1,
+                DefaultExtension = "xml",
+                ShowOverwritePrompt = true,
+                InitialDirectory = System.IO.Path.GetDirectoryName(symbolDB.FileName),
+                SuggestedFileName = System.IO.Path.GetFileName(symbolDB.FileName),
+            };
+
+            if (await Services.DialogService.ShowDialogAsync(saveVm) && saveVm.SelectedFile != null) {
+                await controller.SwitchSymbolsXml(saveVm.SelectedFile, true);
+            }
+        }
+
+        /// <summary>
+        /// Executes the Translate/Open Other Symbols.xml command. Asks for an existing symbols.xml file,
+        /// rereads the symbols from it, and uses it for subsequent translation commands.
+        /// </summary>
+        [RelayCommand]
+        private async Task OpenOtherSymbolsXml()
+        {
+            if (controller == null) { return; }
+
+            FileOpenSingleViewModel openVm = new FileOpenSingleViewModel {
+                FileFilters = MiscText.SymbolsXmlFileFilter,
+                InitialFileFilterIndex = 1,
+                InitialDirectory = System.IO.Path.GetDirectoryName(symbolDB.FileName),
+            };
+
+            if (await Services.DialogService.ShowDialogAsync(openVm) && openVm.SelectedFile != null) {
+                await controller.SwitchSymbolsXml(openVm.SelectedFile, false);
+            }
         }
 
         #endregion // Localization commands

@@ -1181,6 +1181,33 @@ namespace PurplePen {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Language code to import:.
+        /// </summary>
+        public static string MergeSymbolsLanguagePrompt {
+            get {
+                return ResourceManager.GetString("MergeSymbolsLanguagePrompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Merge Symbols.xml.
+        /// </summary>
+        public static string MergeSymbolsTitle {
+            get {
+                return ResourceManager.GetString("MergeSymbolsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You must first use an external Symbols.xml file by using the "Copy Symbols.xml" or "Open Other Symbols.xml" command..
+        /// </summary>
+        public static string MustUseExternalSymbolsXml {
+            get {
+                return ResourceManager.GetString("MustUseExternalSymbolsXml", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to &amp;Next &gt;.
         /// </summary>
         public static string NextButtonText {
@@ -1294,15 +1321,6 @@ namespace PurplePen {
         public static string PartXOfY {
             get {
                 return ResourceManager.GetString("PartXOfY", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Finished printing &quot;{0}&quot;. Press OK to begin printing &quot;{1}&quot;..
-        /// </summary>
-        public static string PausePrinting {
-            get {
-                return ResourceManager.GetString("PausePrinting", resourceCulture);
             }
         }
         
@@ -1458,7 +1476,16 @@ namespace PurplePen {
                 return ResourceManager.GetString("SaveXmlFileDialog_Filter", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to XML files|*.xml|All files|*.*.
+        /// </summary>
+        public static string SymbolsXmlFileFilter {
+            get {
+                return ResourceManager.GetString("SymbolsXmlFileFilter", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Create XML Interchange File.
         /// </summary>

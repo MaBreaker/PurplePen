@@ -2205,6 +2205,42 @@
   <data name="MainFrame_mergeSymbolsMenu_Text" xml:space="preserve">
     <value>Merge Symbols.xml...</value>
   </data>
+  <data name="MainFrame_copySymbolsXmlMenu_Text" xml:space="preserve">
+    <value>Copy Symbols.xml...</value>
+  </data>
+  <data name="MainFrame_openOtherSymbolsXmlMenu_Text" xml:space="preserve">
+    <value>Open Other Symbols.xml...</value>
+  </data>
+  <data name="NewLanguage_Text" xml:space="preserve">
+    <value>New Description Language</value>
+  </data>
+  <data name="NewLanguage_caseModifiersCheckBox_Text" xml:space="preserve">
+    <value>Nouns change case based on modifiers</value>
+  </data>
+  <data name="NewLanguage_casesLabel_Text" xml:space="preserve">
+    <value>Cases:</value>
+  </data>
+  <data name="NewLanguage_genderAdjectiveCheckBox_Text" xml:space="preserve">
+    <value>Adjectives change based on gender of noun being modified</value>
+  </data>
+  <data name="NewLanguage_gendersLabel_Text" xml:space="preserve">
+    <value>Genders:</value>
+  </data>
+  <data name="NewLanguage_label1_Text" xml:space="preserve">
+    <value>New language:</value>
+  </data>
+  <data name="NewLanguage_label2_Text" xml:space="preserve">
+    <value>Native language name:</value>
+  </data>
+  <data name="NewLanguage_label3_Text" xml:space="preserve">
+    <value>Copy initial text from:</value>
+  </data>
+  <data name="NewLanguage_pluralAdjectiveCheckBox_Text" xml:space="preserve">
+    <value>Use plural adjectives for plural nouns</value>
+  </data>
+  <data name="NewLanguage_pluralNounCheckBox_Text" xml:space="preserve">
+    <value>Use plural nouns for between/junction/crossing</value>
+  </data>
   <data name="MainFrame_translateMenu_Text" xml:space="preserve">
     <value>_Translate Description Text</value>
   </data>
@@ -2677,9 +2713,6 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
   <data name="MiscText_EnterLength" xml:space="preserve">
     <value>Enter length in km, or leave blank to calculate automatically</value>
   </data>
-  <data name="MiscText_PausePrinting" xml:space="preserve">
-    <value>Finished printing "{0}". Press OK to begin printing "{1}".</value>
-  </data>
   <data name="MiscText_OCAD" xml:space="preserve">
     <value>OCAD</value>
   </data>
@@ -3009,9 +3042,6 @@ For printing competition maps, it is suggested that courses be exported to OCAD 
   </data>
   <data name="PrintCourses_copiesLabel_Text" xml:space="preserve">
     <value>Copies of each course:</value>
-  </data>
-  <data name="PrintCourses_checkBoxPausePrinting_Text" xml:space="preserve">
-    <value>Pause printing after each course or part</value>
   </data>
   <data name="PrintCourses_copiesGroupBox_Text" xml:space="preserve">
     <value>Copies</value>
