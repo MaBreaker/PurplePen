@@ -531,7 +531,7 @@ namespace PurplePen
                 if (modifier != "")
                     modifier = " " + modifier;
                 //JU: Version plus
-                modifier = "+" + modifier;
+                modifier = "+StreetO" + modifier;
 
                 string prettyVersion = string.Format("{0}.{1}.{2}{3}", v.Major, v.Minor, v.Build, modifier);
                 int patch = (int) (v.Revision % 10);

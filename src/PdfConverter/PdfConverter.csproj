@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <PackageReference Include="PDFiumCore" />
+	<!-- JU: Remove vulnerable package -->
     <PackageReference Include="SixLabors.ImageSharp"/>
   </ItemGroup>
 </Project>

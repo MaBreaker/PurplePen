@@ -710,7 +710,8 @@ AppId={{E0070449-77A7-447C-A377-4A891577DD1E}
 
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-AppVerName={#MyAppName} {#MyAppVersion}
+;JU: Version plus
+AppVerName={#MyAppName} {#MyAppVersion}+StreetO
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}

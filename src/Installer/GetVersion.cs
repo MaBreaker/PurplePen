@@ -98,9 +98,11 @@ public static class GetVersion
 
         string versionString = string.Format(CultureInfo.InvariantCulture, "{0}.{1}.{2}.{3}", major, minor, build, revision);
         bool prerelease = (revision < Stable);
-        string setupBasename = string.Format(CultureInfo.InvariantCulture, "purplepen-{0}{1}{2}{3}",
+				//JU: Version plus
+        string setupBasename = string.Format(CultureInfo.InvariantCulture, "purplepen-{0}{1}{2}+StreetO{3}",
                                              major, minor, build, SetupSuffix(stage));
-        string programTitle = string.Format(CultureInfo.InvariantCulture, "{0} {1}.{2}.{3}{4}",
+				//JU: Version plus
+        string programTitle = string.Format(CultureInfo.InvariantCulture, "{0} {1}.{2}.{3}+StreetO{4}",
                                             ProgramName, major, minor, build, TitleSuffix(stage));
 
         StringBuilder output = new StringBuilder();
@@ -164,8 +166,8 @@ public static class GetVersion
     private static string SetupSuffix(ReleaseStage stage)
     {
         if (stage.Name == null)
-            return "";
-
+						return "";
+				
         return string.Format(CultureInfo.InvariantCulture, "-{0}{1}",
                              stage.Name.ToLowerInvariant(), SequenceText(stage));
     }
@@ -182,7 +184,7 @@ public static class GetVersion
         string sequenceText = SequenceText(stage);
         if (sequenceText != "")
             sequenceText = " " + sequenceText;
-
+				
         return string.Format(CultureInfo.InvariantCulture, " {0}{1}", stage.Name, sequenceText);
     }
 

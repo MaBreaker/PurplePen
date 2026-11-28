@@ -34,7 +34,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-rem dotnet publish "%PDFCONVERTER_PROJECT_FILE%" --configuration "%CONFIGURATION%" --runtime "%RUNTIME_IDENTIFIER%" --framework "%TARGET_FRAMEWORK%" --self-contained "%SELF_CONTAINED%" --output "publish\PdfConverter" -p:PublishReadyToRun="%PUBLISH_READYTORUN%" -p:UseAppHost=true -p:DebugType=none --nologo
+rem dotnet publish "%PDFCONVERTER_PROJECT_FILE%" --configuration "%CONFIGURATION%" --runtime "%RUNTIME_IDENTIFIER%" --framework "net10.0" --self-contained "%SELF_CONTAINED%" --output "publish\PdfConverter" -p:PublishReadyToRun="%PUBLISH_READYTORUN%" -p:UseAppHost=true -p:DebugType=none --nologo
 
 rem if errorlevel 1 (
 rem     echo.
@@ -60,6 +60,8 @@ if not defined SETUP_BASENAME (
     echo ERROR: "%VERSION_SCRIPT%" did not set the version variables. Setup was not created.
     exit /b 1
 )
+
+set "SETUP_BASENAME=%SETUP_BASENAME%_355"
 
 echo Creating setup for version %VERSION_STRING% as %SETUP_BASENAME%.exe
 
