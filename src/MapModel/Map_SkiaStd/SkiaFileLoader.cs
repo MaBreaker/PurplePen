@@ -44,8 +44,8 @@ namespace PurplePen.MapModel
         }
 
         /// <summary>
-        /// Load a bitmap from encoded image data (JPEG, PNG, TIFF, etc.). Uses BitmapIO, which falls back to
-        /// ImageSharp for formats Skia can't decode (e.g., TIFF) and preserves the image resolution.
+        /// Load a bitmap from encoded image data (JPEG, PNG, GIF, BMP, and WebP). Uses BitmapIO,
+        /// which preserves PNG resolution and rejects formats unsupported by SkiaSharp.
         /// </summary>
         /// <param name="data">The encoded image data.</param>
         /// <returns>The loaded bitmap, or null if the data can't be decoded.</returns>

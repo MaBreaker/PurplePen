@@ -192,7 +192,7 @@
     </None>
   </ItemGroup>
 
-  <!-- JU: Replace vulnerable ImageSharp with SkiaSharp -->  <ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Controls.DataGrid" />

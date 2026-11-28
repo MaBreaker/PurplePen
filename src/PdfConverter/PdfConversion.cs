@@ -1,12 +1,8 @@
 ﻿using System;
-using System.Buffers;
 using System.IO;
 using PDFiumCore;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Advanced;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.Metadata;
-using SixLabors.ImageSharp.PixelFormats;
+//JU: Replace vulnerable ImageSharp with SkiaSharp
+using SkiaSharp;
 
 namespace PurplePen.PdfConverter
 {
@@ -16,19 +12,13 @@ namespace PurplePen.PdfConverter
     // through a single lock, and the library is initialized once on first use and never torn down.
     // Neither PDFiumCore nor the native pdfium library is loaded until the first conversion.
     //
-    // PDFium renders straight into the pixel buffer of an ImageSharp image, which is then saved
-    // as a PNG with the resolution recorded in it.
+    // PDFium renders directly into a contiguous SkiaSharp BGRA bitmap, which is then saved as a PNG.
     public static class PdfConversion
     {
         private const int FPDFBitmap_BGRA = 4;      // PDFium bitmap format: 4 bytes per pixel, in the order blue, green, red, alpha.
-        private const int BytesPerPixel = 4;
 
         private static readonly object pdfiumLock = new object();
         private static bool pdfiumInitialized;
-
-        // ImageSharp configuration that asks for each image's pixels in one contiguous buffer, so
-        // that PDFium can normally render a page in a single pass.
-        private static readonly Configuration imageConfiguration = CreateImageConfiguration();
 
         // Convert a PDF file into a PNG file at the given resolution.
         //   dpi: resolution of the resulting bitmap, in dots per inch (1 to 100000).
@@ -44,29 +34,14 @@ namespace PurplePen.PdfConverter
             if (!File.Exists(sourcePdfFileName))
                 throw new FileNotFoundException($"Source PDF '{sourcePdfFileName}' does not exist.", sourcePdfFileName);
 
-            try {
-                lock (pdfiumLock) {
-                    if (!pdfiumInitialized) {
-                        fpdfview.FPDF_InitLibrary();
-                        pdfiumInitialized = true;
-                    }
-
-                    ConvertDocument(dpi, sourcePdfFileName, destinationPngFileName);
+            lock (pdfiumLock) {
+                if (!pdfiumInitialized) {
+                    fpdfview.FPDF_InitLibrary();
+                    pdfiumInitialized = true;
                 }
-            }
-            finally {
-                // A 600 dpi page leaves hundreds of megabytes of pooled buffers in ImageSharp's
-                // allocator. Give them back, since conversions are rare.
-                imageConfiguration.MemoryAllocator.ReleaseRetainedResources();
-            }
-        }
 
-        // Create the ImageSharp configuration used for rendered pages.
-        private static Configuration CreateImageConfiguration()
-        {
-            Configuration configuration = Configuration.Default.Clone();
-            configuration.PreferContiguousImageBuffers = true;
-            return configuration;
+                ConvertDocument(dpi, sourcePdfFileName, destinationPngFileName);
+            }
         }
 
         // Convert one or all pages of a PDF document. Must be called with pdfiumLock held.
@@ -95,7 +70,7 @@ namespace PurplePen.PdfConverter
             }
         }
 
-        // Render one page of a PDF document and save it as a PNG file with the resolution recorded in it.
+        // Render one page of a PDF document and save it as a PNG.
         // Must be called with pdfiumLock held.
         private static void SavePng(float dpi, FpdfDocumentT document, int pageNumber, string destFileName)
         {
@@ -111,19 +86,16 @@ namespace PurplePen.PdfConverter
             }
 
             try {
-                using (Image<Bgra32> image = new Image<Bgra32>(imageConfiguration, pixelWidth, pixelHeight)) {
-                    RenderPage(page, image);
+                //JU: Replace vulnerable ImageSharp with SkiaSharp
+                SKImageInfo imageInfo = new SKImageInfo(pixelWidth, pixelHeight, SKColorType.Bgra8888, SKAlphaType.Opaque);
+                using (SKBitmap bitmap = new SKBitmap(imageInfo)) {
+                    RenderPage(page, bitmap);
 
-                    image.Metadata.ResolutionUnits = PixelResolutionUnit.PixelsPerInch;
-                    image.Metadata.HorizontalResolution = dpi;
-                    image.Metadata.VerticalResolution = dpi;
-
-                    // The page is rendered onto an opaque white background, so there is no alpha to save.
-                    PngEncoder encoder = new PngEncoder() {
-                        ColorType = PngColorType.Rgb,
-                        BitDepth = PngBitDepth.Bit8
-                    };
-                    image.SaveAsPng(destFileName, encoder);
+                    using (SKImage image = SKImage.FromBitmap(bitmap))
+                    using (SKData encodedPng = image.Encode(SKEncodedImageFormat.Png, 100))
+                    using (FileStream output = File.Create(destFileName)) {
+                        encodedPng.SaveTo(output);
+                    }
                 }
             }
             finally {
@@ -131,44 +103,31 @@ namespace PurplePen.PdfConverter
             }
         }
 
-        // Render a page into an image, filling the whole image. Must be called with pdfiumLock held.
-        //
-        // PDFium renders into the image's own pixel memory, one memory segment at a time. ImageSharp
-        // keeps whole rows within a segment, so each segment is a horizontal band of the page, which
-        // PDFium is given as a bitmap with the page offset upward to that band. With imageConfiguration
-        // there is normally a single segment, so the page is rendered once.
-        private static unsafe void RenderPage(FpdfPageT page, Image<Bgra32> image)
+        //JU: Replace vulnerable ImageSharp with SkiaSharp
+        private static void RenderPage(FpdfPageT page, SKBitmap bitmap)
         {
-            int width = image.Width;
-            int height = image.Height;
-            int stride = width * BytesPerPixel;
-            int firstRow = 0;
+            int width = bitmap.Width;
+            int height = bitmap.Height;
 
-            foreach (Memory<Bgra32> segment in image.GetPixelMemoryGroup()) {
-                int rows = Math.Min(segment.Length / width, height - firstRow);
-                if (rows <= 0)
-                    break;
+            FpdfBitmapT pdfBitmap = fpdfview.FPDFBitmapCreateEx(
+                width,
+                height,
+                FPDFBitmap_BGRA,
+                bitmap.GetPixels(),
+                bitmap.RowBytes);
+            if (pdfBitmap == null) {
+                throw new Exception("Failed to create bitmap");
+            }
 
-                using (MemoryHandle pinnedSegment = segment.Pin()) {
-                    FpdfBitmapT bitmap = fpdfview.FPDFBitmapCreateEx(width, rows, FPDFBitmap_BGRA, (IntPtr)pinnedSegment.Pointer, stride);
-                    if (bitmap == null) {
-                        throw new Exception("Failed to create bitmap");
-                    }
+            try {
+                // Fill background with white (otherwise it defaults to transparent/black)
+                fpdfview.FPDFBitmapFillRect(pdfBitmap, 0, 0, width, height, 0xFFFFFFFF);
 
-                    try {
-                        // Fill background with white (otherwise it defaults to transparent/black)
-                        fpdfview.FPDFBitmapFillRect(bitmap, 0, 0, width, rows, 0xFFFFFFFF);
-
-                        // Parameters: (bitmap_handle, page, start_x, start_y, size_x, size_y, rotation, flags)
-                        // A negative start_y shifts the page up so this band shows rows firstRow onward.
-                        fpdfview.FPDF_RenderPageBitmap(bitmap, page, 0, -firstRow, width, height, 0, 0);
-                    }
-                    finally {
-                        fpdfview.FPDFBitmapDestroy(bitmap);
-                    }
-                }
-
-                firstRow += rows;
+                // Parameters: (bitmap_handle, page, start_x, start_y, size_x, size_y, rotation, flags)
+                fpdfview.FPDF_RenderPageBitmap(pdfBitmap, page, 0, 0, width, height, 0, 0);
+            }
+            finally {
+                fpdfview.FPDFBitmapDestroy(pdfBitmap);
             }
         }
     }

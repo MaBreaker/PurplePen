@@ -37,17 +37,6 @@ using System.IO;
 using System.Runtime.InteropServices;
 using PurplePen.Graphics2D;
 using SkiaSharp;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.Formats.Bmp;
-using SixLabors.ImageSharp.Formats.Gif;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.Formats.Tiff;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.Metadata;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing.Processors.Quantization;
 
 namespace PurplePen.MapModel
 {
@@ -118,122 +107,51 @@ namespace PurplePen.MapModel
     }
 
     /// <summary>
-    /// Provides bitmap read/write using ImageSharp for features that SkiaSharp lacks:
-    /// reading/writing bitmap resolution (DPI) metadata and writing GIF files.
+    /// Provides bitmap read/write using SkiaSharp. PNG resolution metadata is preserved
+    /// using the PNG pHYs chunk; formats unsupported by SkiaSharp throw an exception.
     /// </summary>
     public static class BitmapIO
     {
         /// <summary>
-        /// Reads a bitmap from a stream. Uses ImageSharp to extract format and DPI metadata,
+        /// Reads a bitmap from a stream. Uses SkiaSharp to extract format and DPI metadata,
         /// and SkiaSharp to decode pixel data into SKImageInfo.PlatformColorType with premultiplied alpha.
         /// </summary>
         /// <param name="stream">The stream to read from (need not be seekable).</param>
         /// <returns>A BitmapWithResolution containing the decoded bitmap and its metadata.</returns>
         public static BitmapWithResolution ReadBitmapFromStream(Stream stream)
         {
-            // Buffer the stream since we read it twice: once for metadata, once for pixel decode.
             byte[] data;
             using (MemoryStream ms = new MemoryStream()) {
                 stream.CopyTo(ms);
                 data = ms.ToArray();
             }
 
-            // Use ImageSharp to identify format and resolution without decoding pixels.
-            GraphicsBitmapFormat format;
-            double horizontalDpi;
-            double verticalDpi;
+            // JU: Replace vulnerable ImageSharp with SkiaSharp
+            using (SKData skData = SKData.CreateCopy(data))
+            using (SKCodec codec = SKCodec.Create(skData)) {
+                if (codec == null)
+                    throw new NotSupportedException("SkiaSharp cannot decode this image format.");
 
-            using (MemoryStream ms = new MemoryStream(data)) {
-                IImageFormat imageFormat = Image.DetectFormat(ms);
-                ms.Position = 0;
-                IImageInfo imageInfo = Image.Identify(ms);
+                GraphicsBitmapFormat format = GraphicsBitmapFormatFromSkiaFormat(codec.EncodedFormat);
+                if (format == GraphicsBitmapFormat.Unknown)
+                    throw new NotSupportedException($"SkiaSharp cannot decode image format {codec.EncodedFormat}.");
 
-                format = (imageFormat != null)
-                    ? GraphicsBitmapFormatFromImageSharpFormat(imageFormat)
-                    : GraphicsBitmapFormat.Unknown;
+                double horizontalDpi = 96;
+                double verticalDpi = 96;
+                if (format == GraphicsBitmapFormat.PNG)
+                    ReadPngResolution(data, ref horizontalDpi, ref verticalDpi);
 
-                if (imageInfo != null) {
-                    horizontalDpi = ConvertToDpi(imageInfo.Metadata.HorizontalResolution, imageInfo.Metadata.ResolutionUnits);
-                    verticalDpi = ConvertToDpi(imageInfo.Metadata.VerticalResolution, imageInfo.Metadata.ResolutionUnits);
-                }
-                else {
-                    horizontalDpi = 96;
-                    verticalDpi = 96;
-                }
-            }
-
-            // Try SkiaSharp first to decode pixels into PlatformColorType with premultiplied alpha.
-            // Fall back to ImageSharp for formats Skia doesn't support (e.g. TIFF).
-            using (MemoryStream ms = new MemoryStream(data))
-            using (SKData skData = SKData.Create(ms)) {
-                SKCodec codec = SKCodec.Create(skData);
-                if (codec != null) {
-                    using (codec) {
-                        SKImageInfo desiredInfo = new SKImageInfo(
-                            codec.Info.Width, codec.Info.Height,
-                            SKImageInfo.PlatformColorType, SKAlphaType.Premul);
-                        SKBitmap bitmap = new SKBitmap(desiredInfo);
-                        SKCodecResult result = codec.GetPixels(desiredInfo, bitmap.GetPixels());
-                        if (result != SKCodecResult.Success && result != SKCodecResult.IncompleteInput) {
-                            bitmap.Dispose();
-                            throw new InvalidOperationException($"Failed to decode bitmap: {result}");
-                        }
-
-                        return new BitmapWithResolution(bitmap, format, horizontalDpi, verticalDpi);
-                    }
-                }
-            }
-
-            // Skia couldn't decode the format; use ImageSharp to decode pixels instead.
-            return ReadBitmapViaImageSharp(data, format, horizontalDpi, verticalDpi);
-        }
-
-        /// <summary>
-        /// Fallback decoder using ImageSharp for formats SkiaSharp doesn't support (e.g. TIFF).
-        /// Loads the image as Bgra32 pixels and copies them into an SKBitmap with
-        /// PlatformColorType and premultiplied alpha.
-        /// </summary>
-        /// <param name="data">The raw image file bytes.</param>
-        /// <param name="format">The detected bitmap format.</param>
-        /// <param name="horizontalDpi">Horizontal resolution in DPI.</param>
-        /// <param name="verticalDpi">Vertical resolution in DPI.</param>
-        /// <returns>A BitmapWithResolution containing the decoded bitmap.</returns>
-        private static BitmapWithResolution ReadBitmapViaImageSharp(byte[] data, GraphicsBitmapFormat format,
-            double horizontalDpi, double verticalDpi)
-        {
-            using (Image<Bgra32> image = Image.Load<Bgra32>(data)) {
-                int width = image.Width;
-                int height = image.Height;
-
-                // Create SKBitmap with Bgra8888/Unpremul to receive ImageSharp's straight-alpha pixels.
-                SKImageInfo unpremulInfo = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
-                SKBitmap unpremulBitmap = new SKBitmap(unpremulInfo);
-                IntPtr destPixels = unpremulBitmap.GetPixels();
-
-                // Copy pixel rows from ImageSharp to the SKBitmap.
-                image.ProcessPixelRows(accessor => {
-                    for (int y = 0; y < height; y++) {
-                        System.Span<Bgra32> row = accessor.GetRowSpan(y);
-                        IntPtr destRow = destPixels + y * unpremulInfo.RowBytes;
-                        System.Runtime.InteropServices.Marshal.Copy(
-                            System.Runtime.InteropServices.MemoryMarshal.AsBytes(row).ToArray(),
-                            0, destRow, width * 4);
-                    }
-                });
-
-                // Convert to PlatformColorType with premultiplied alpha.
-                SKImageInfo desiredInfo = new SKImageInfo(width, height, SKImageInfo.PlatformColorType, SKAlphaType.Premul);
-                if (unpremulBitmap.Info == desiredInfo) {
-                    return new BitmapWithResolution(unpremulBitmap, format, horizontalDpi, verticalDpi);
+                SKImageInfo desiredInfo = new SKImageInfo(
+                    codec.Info.Width, codec.Info.Height,
+                    SKImageInfo.PlatformColorType, SKAlphaType.Premul);
+                SKBitmap bitmap = new SKBitmap(desiredInfo);
+                SKCodecResult result = codec.GetPixels(desiredInfo, bitmap.GetPixels());
+                if (result != SKCodecResult.Success && result != SKCodecResult.IncompleteInput) {
+                    bitmap.Dispose();
+                    throw new InvalidDataException($"Failed to decode bitmap: {result}");
                 }
 
-                SKBitmap finalBitmap = new SKBitmap(desiredInfo);
-                using (SKCanvas canvas = new SKCanvas(finalBitmap)) {
-                    canvas.DrawBitmap(unpremulBitmap, 0, 0);
-                }
-                unpremulBitmap.Dispose();
-
-                return new BitmapWithResolution(finalBitmap, format, horizontalDpi, verticalDpi);
+                return new BitmapWithResolution(bitmap, format, horizontalDpi, verticalDpi);
             }
         }
 
@@ -265,130 +183,141 @@ namespace PurplePen.MapModel
 
         /// <summary>
         /// Shared implementation for writing pixel data from an SKPixmap to a stream.
-        /// Converts pixels to Bgra8888 with straight (unpremultiplied) alpha for ImageSharp,
-        /// then encodes with the specified format and resolution metadata.
         /// </summary>
-        /// <param name="sourcePixmap">The source pixel data.</param>
-        /// <param name="format">The target file format.</param>
-        /// <param name="horizontalDpi">Horizontal resolution in DPI.</param>
-        /// <param name="verticalDpi">Vertical resolution in DPI.</param>
-        /// <param name="stream">The stream to write to.</param>
-        /// <param name="quality">Encoding quality (0-100).</param>
         private static void WritePixelsToStream(SKPixmap sourcePixmap, GraphicsBitmapFormat format,
             double horizontalDpi, double verticalDpi, Stream stream, int quality)
         {
-            int width = sourcePixmap.Width;
-            int height = sourcePixmap.Height;
-
-            // Convert pixels to Bgra8888 with straight alpha for ImageSharp.
-            SKImageInfo dstInfo = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
-            byte[] buffer = new byte[dstInfo.BytesSize];
-
-            GCHandle handle = GCHandle.Alloc(buffer, GCHandleType.Pinned);
-            try {
-                bool success = sourcePixmap.ReadPixels(dstInfo, handle.AddrOfPinnedObject(), dstInfo.RowBytes);
-                if (!success)
-                    throw new InvalidOperationException("Failed to convert pixel data for encoding.");
-            }
-            finally {
-                handle.Free();
-            }
-
-            // Create ImageSharp image from the raw pixel data, set resolution, and encode.
-            using (Image<Bgra32> image = Image.LoadPixelData<Bgra32>(buffer, width, height)) {
-                image.Metadata.HorizontalResolution = horizontalDpi;
-                image.Metadata.VerticalResolution = verticalDpi;
-                image.Metadata.ResolutionUnits = PixelResolutionUnit.PixelsPerInch;
-
-                IImageEncoder encoder = CreateEncoder(format, quality);
-                image.Save(stream, encoder);
-            }
-        }
-
-        /// <summary>
-        /// Converts a resolution value to DPI based on the source resolution units.
-        /// </summary>
-        /// <param name="resolution">The resolution value.</param>
-        /// <param name="units">The units of the resolution value.</param>
-        /// <returns>The resolution in dots per inch.</returns>
-        private static double ConvertToDpi(double resolution, PixelResolutionUnit units)
-        {
-            double convertedResolution;
-
-            switch (units) {
-            case PixelResolutionUnit.PixelsPerInch:
-                convertedResolution = resolution;
-                break;
-            case PixelResolutionUnit.PixelsPerCentimeter:
-                convertedResolution = resolution * 2.54;
-                break;
-            case PixelResolutionUnit.PixelsPerMeter:
-                convertedResolution = resolution * 0.0254;
-                break;
-            default:
-                // AspectRatio or unknown: no meaningful DPI, default to 96.
-                convertedResolution = 96;
-                break;
-            }
-
-            // PNG resolution is often stored in a way that results in fractional DPI values;
-            // round to 1 decimal place for consistency.
-            convertedResolution = Math.Round(convertedResolution, 1); 
-            return convertedResolution;
-        }
-
-        /// <summary>
-        /// Creates an ImageSharp encoder for the specified bitmap format and quality level.
-        /// </summary>
-        /// <param name="format">The target bitmap format.</param>
-        /// <param name="quality">Encoding quality (0-100), applied to formats that support it.</param>
-        /// <returns>An encoder configured for the specified format.</returns>
-        private static IImageEncoder CreateEncoder(GraphicsBitmapFormat format, int quality)
-        {
+            // JU: Replace vulnerable ImageSharp with SkiaSharp
+            SKEncodedImageFormat skiaFormat;
             switch (format) {
             case GraphicsBitmapFormat.PNG:
-                return new PngEncoder();
+                skiaFormat = SKEncodedImageFormat.Png;
+                break;
             case GraphicsBitmapFormat.JPEG:
-                return new JpegEncoder { Quality = quality };
-            case GraphicsBitmapFormat.GIF:
-                // Use an Octree quantizer with no dithering. Our bitmaps typically have few
-                // distinct colors (map/line art), so a ≤256-entry palette reproduces them
-                // exactly; disabling dithering avoids error diffusion and keeps colors crisp.
-                return new GifEncoder {
-                    Quantizer = new OctreeQuantizer(new QuantizerOptions { Dither = null })
-                };
-            case GraphicsBitmapFormat.TIFF:
-                return new TiffEncoder();
+                skiaFormat = SKEncodedImageFormat.Jpeg;
+                break;
             case GraphicsBitmapFormat.BMP:
-                return new BmpEncoder();
+                skiaFormat = SKEncodedImageFormat.Bmp;
+                break;
             case GraphicsBitmapFormat.WebP:
-                return new WebpEncoder { Quality = quality };
+                skiaFormat = SKEncodedImageFormat.Webp;
+                break;
+            case GraphicsBitmapFormat.GIF:
+            case GraphicsBitmapFormat.TIFF:
+                throw new NotSupportedException($"SkiaSharp does not support encoding {format} images.");
             default:
                 throw new ArgumentException($"Unsupported bitmap format for writing: {format}", nameof(format));
             }
+
+            using (SKData encoded = sourcePixmap.Encode(skiaFormat, quality)) {
+                if (encoded == null)
+                    throw new NotSupportedException($"SkiaSharp could not encode a {format} image.");
+
+                byte[] encodedBytes = encoded.ToArray();
+                if (format == GraphicsBitmapFormat.PNG)
+                    encodedBytes = AddPngResolution(encodedBytes, horizontalDpi, verticalDpi);
+
+                stream.Write(encodedBytes, 0, encodedBytes.Length);
+            }
+        }
+
+        private static void ReadPngResolution(byte[] data, ref double horizontalDpi, ref double verticalDpi)
+        {
+            if (data.Length < 33 || data[0] != 0x89 || data[1] != 0x50 || data[2] != 0x4E || data[3] != 0x47)
+                return;
+
+            int offset = 8;
+            while (offset + 12 <= data.Length) {
+                int length = ReadUInt32(data, offset);
+                if (length < 0 || offset + 12 + length > data.Length)
+                    return;
+
+                if (length >= 9 && data[offset + 4] == (byte)'p' && data[offset + 5] == (byte)'H' &&
+                    data[offset + 6] == (byte)'Y' && data[offset + 7] == (byte)'s') {
+                    int pixelsPerMeterX = ReadUInt32(data, offset + 8);
+                    int pixelsPerMeterY = ReadUInt32(data, offset + 12);
+                    if (data[offset + 16] == 1) {
+                        horizontalDpi = Math.Round(pixelsPerMeterX * 0.0254, 1);
+                        verticalDpi = Math.Round(pixelsPerMeterY * 0.0254, 1);
+                    }
+                    return;
+                }
+
+                offset += 12 + length;
+            }
+        }
+
+        private static byte[] AddPngResolution(byte[] png, double horizontalDpi, double verticalDpi)
+        {
+            if (png.Length < 33 || png[0] != 0x89 || png[1] != 0x50 || png[2] != 0x4E || png[3] != 0x47)
+                return png;
+
+            int ihdrLength = ReadUInt32(png, 8);
+            int insertOffset = 8 + 12 + ihdrLength;
+            if (ihdrLength != 13 || insertOffset > png.Length)
+                return png;
+
+            byte[] chunk = new byte[21];
+            WriteUInt32(chunk, 0, 9);
+            chunk[4] = (byte)'p';
+            chunk[5] = (byte)'H';
+            chunk[6] = (byte)'Y';
+            chunk[7] = (byte)'s';
+            WriteUInt32(chunk, 8, (int)Math.Round(horizontalDpi / 0.0254));
+            WriteUInt32(chunk, 12, (int)Math.Round(verticalDpi / 0.0254));
+            chunk[16] = 1;
+            WriteUInt32(chunk, 17, (int)Crc32(chunk, 4, 13));
+
+            byte[] result = new byte[png.Length + chunk.Length];
+            Buffer.BlockCopy(png, 0, result, 0, insertOffset);
+            Buffer.BlockCopy(chunk, 0, result, insertOffset, chunk.Length);
+            Buffer.BlockCopy(png, insertOffset, result, insertOffset + chunk.Length, png.Length - insertOffset);
+            return result;
+        }
+
+        private static int ReadUInt32(byte[] data, int offset)
+        {
+            return (data[offset] << 24) | (data[offset + 1] << 16) | (data[offset + 2] << 8) | data[offset + 3];
+        }
+
+        private static void WriteUInt32(byte[] data, int offset, int value)
+        {
+            data[offset] = (byte)(value >> 24);
+            data[offset + 1] = (byte)(value >> 16);
+            data[offset + 2] = (byte)(value >> 8);
+            data[offset + 3] = (byte)value;
+        }
+
+        private static uint Crc32(byte[] data, int offset, int length)
+        {
+            uint crc = 0xFFFFFFFF;
+            for (int i = offset; i < offset + length; ++i) {
+                crc ^= data[i];
+                for (int bit = 0; bit < 8; ++bit)
+                    crc = (crc >> 1) ^ (0xEDB88320 & (uint)-(int)(crc & 1));
+            }
+            return ~crc;
         }
 
         /// <summary>
-        /// Maps an ImageSharp IImageFormat to a GraphicsBitmapFormat enum value.
+        /// Maps a SkiaSharp EncodedImageFormat to a GraphicsBitmapFormat enum value.
         /// </summary>
-        /// <param name="imageFormat">The ImageSharp format.</param>
-        /// <returns>The corresponding GraphicsBitmapFormat.</returns>
-        private static GraphicsBitmapFormat GraphicsBitmapFormatFromImageSharpFormat(IImageFormat imageFormat)
+        private static GraphicsBitmapFormat GraphicsBitmapFormatFromSkiaFormat(SKEncodedImageFormat encodedFormat)
         {
-            if (imageFormat is PngFormat)
+            switch (encodedFormat) {
+            case SKEncodedImageFormat.Png:
                 return GraphicsBitmapFormat.PNG;
-            if (imageFormat is JpegFormat)
+            case SKEncodedImageFormat.Jpeg:
                 return GraphicsBitmapFormat.JPEG;
-            if (imageFormat is GifFormat)
+            case SKEncodedImageFormat.Gif:
                 return GraphicsBitmapFormat.GIF;
-            if (imageFormat is BmpFormat)
+            case SKEncodedImageFormat.Bmp:
                 return GraphicsBitmapFormat.BMP;
-            if (imageFormat is TiffFormat)
-                return GraphicsBitmapFormat.TIFF;
-            if (imageFormat is WebpFormat)
+            case SKEncodedImageFormat.Webp:
                 return GraphicsBitmapFormat.WebP;
-
-            return GraphicsBitmapFormat.Unknown;
+            default:
+                return GraphicsBitmapFormat.Unknown;
+            }
         }
     }
 }
