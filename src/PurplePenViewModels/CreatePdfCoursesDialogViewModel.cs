@@ -203,7 +203,9 @@ namespace PurplePen.ViewModels
                 MergeParts = value.PrintMapExchangesOnOneMap;
                 // Reverse of the +1 in the getter; clamp to [0, 1] for safety
                 // since OCADCompatible (enum value 0) isn't selectable in the combo.
-                int colorIndex = (int)value.ColorModel - 1;
+                //JU: OCAD color "hack" was removed from the project, hence use colormodel directly now
+                //int colorIndex = (int)value.ColorModel - 1;
+                int colorIndex = (int)value.ColorModel;
                 if (colorIndex < 0) colorIndex = 0;
                 if (colorIndex > 1) colorIndex = 1;
                 ColorModelIndex = colorIndex;
