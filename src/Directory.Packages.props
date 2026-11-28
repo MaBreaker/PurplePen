@@ -5,10 +5,11 @@
     <NoWarn>$(NoWarn);NU1507</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="CsvHelper" Version="2.7.1" />
+    <PackageVersion Include="CsvHelper" Version="34.1.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Server.Kestrel.Core" Version="2.3.9" />
     <PackageVersion Include="Microsoft.AspNetCore.WebUtilities" Version="2.3.14" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.3.0" />
+    <PackageVersion Include="Microsoft.TypeScript.MSBuild" Version="7.0.1" />
     <PackageVersion Include="PDFsharp" Version="6.2.4" />
     <PackageVersion Include="SharpZipLib" Version="1.4.2" />
     <PackageVersion Include="Microsoft.AspNetCore" Version="2.3.9" />
@@ -58,9 +59,8 @@
     <PackageVersion Include="Semi.Avalonia.DataGrid" Version="12.1.0.1" />
     <!-- JU: Security Cryptography -->
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="8.0.3" />
-
-	<!-- JU: Replace vulnerable ImageSharp with SkiaSharp -->
-	<PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="17.14.15" />
+    <!-- JU: Replace vulnerable ImageSharp with SkiaSharp -->
+    <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="17.14.15" />
     <PackageVersion Include="System.Text.Json" Version="10.0.8" />
   </ItemGroup>
 </Project>

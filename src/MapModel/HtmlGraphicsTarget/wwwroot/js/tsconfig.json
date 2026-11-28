@@ -1,9 +1,12 @@
 {
   "compilerOptions": {
     "noImplicitAny": false,
+    "strictNullChecks": false,
     "noEmitOnError": true,
     "removeComments": false,
     "sourceMap": true,
+    "typeRoots": ["../../node_modules/@types"],
+    "types": ["jquery"],
     "target": "es2015"
   },
   "exclude": [

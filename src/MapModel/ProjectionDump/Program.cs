@@ -2,11 +2,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Net;
+using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using CsvHelper;
-using CsvHelper.Configuration;
 using PurplePen.MapModel;
 using PurplePen.MapModel.DebugCode;
 
@@ -31,7 +30,7 @@ namespace ProjectionDump
         // Make this Main to fetch projection proj4 mapping from spatial-reference.org
         // The input file is taken from https://github.com/doppelmeter/OCAD-Grid-ID_to_EPSG/blob/master/ocad_grid_id_2_epsg.csv
         // For some reason the separators in that file are semicolons, so change them to commas.
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
             if (args.Length < 3) {
                 Console.WriteLine("1st arg: input file, 2nd arg: output file, 3rd arg C# file");
@@ -43,7 +42,7 @@ namespace ProjectionDump
             TextWriter writer = new StreamWriter(args[1]);
             TextWriter csWriter = new StreamWriter(args[2]);
 
-            FetchProjection(reader, writer, csWriter);
+            await FetchProjection(reader, writer, csWriter);
 
             reader.Close();
             writer.Close();
@@ -62,12 +61,10 @@ namespace ProjectionDump
             TextReader readerCoordSystems = new StreamReader(args[0]);
             TextReader readerOcad2Epsg = new StreamReader(args[1]);
 
-            CsvReader csvCoordSystems = new CsvReader(readerCoordSystems);
-            csvCoordSystems.Configuration.RegisterClassMap<ProjectionDataMapInput>();
+            CsvReader csvCoordSystems = CsvReader.Create(readerCoordSystems);
             List<ProjectionData> projectionDataList = csvCoordSystems.GetRecords<ProjectionData>().ToList();
 
-            CsvReader csvOcad2Epsg = new CsvReader(readerOcad2Epsg);
-            csvOcad2Epsg.Configuration.RegisterClassMap<OcadGrid2EpsgMapInput>();
+            CsvReader csvOcad2Epsg = CsvReader.Create(readerOcad2Epsg);
             List<OcadGridId2Epsg> ocad2EpsgList = csvOcad2Epsg.GetRecords<OcadGridId2Epsg>().ToList();
 
             foreach (OcadGridId2Epsg ocad2Epsg in ocad2EpsgList) {
@@ -99,12 +96,12 @@ namespace ProjectionDump
             readerOcad2Epsg.Close();
         }
 
-        private static void FetchProjection(TextReader reader, TextWriter writer, TextWriter csWriter)
+        private static async Task FetchProjection(TextReader reader, TextWriter writer, TextWriter csWriter)
         {
-            CsvReader csv = new CsvReader(reader);
-            csv.Configuration.RegisterClassMap<OcadGrid2EpsgMapInput>();
+            CsvReader csv = CsvReader.Create(reader);
             var records = csv.GetRecords<OcadGridId2Epsg>().ToList();
             List<ProjectionData> outputRecords = new List<ProjectionData>();
+            using HttpClient httpClient = new HttpClient();
 
             for (int i = 0; i < records.Count; ++i) {
                 Console.WriteLine("Processing {0} of {1}...", i + 1, records.Count);
@@ -114,37 +111,35 @@ namespace ProjectionDump
                 projectionData.OCADId = ocadToEpsg.OcadCoordinateSystem;
                 projectionData.OcadZone = ocadToEpsg.OcadZoneName;
 
-                WebClient webClient = new WebClient();
-
                 if (ocadToEpsg.CodeAuthority  == "EPSG") {
                     try {
                         projectionData.EPSG = ocadToEpsg.Code;
                         // EPSG.IO seems to have better data.
                         //data.Proj4 = webClient.DownloadString("http://spatialreference.org/ref/epsg/" + data.EPSG.ToString() + "/proj4/");
-                        projectionData.Proj4 = webClient.DownloadString("http://epsg.io/" + projectionData.EPSG.ToString() + ".proj4");
+                        projectionData.Proj4 = await httpClient.GetStringAsync("http://epsg.io/" + projectionData.EPSG.ToString() + ".proj4");
                         outputRecords.Add(projectionData);
                     }
-                    catch (WebException) {
+                    catch (HttpRequestException) {
                         Console.WriteLine("Failed to get data for ESPG={0}", projectionData.EPSG);
                     }
                 }
                 else if (ocadToEpsg.CodeAuthority == "ESRI") {
                     try {
                         projectionData.ESRI = ocadToEpsg.Code;
-                        projectionData.Proj4 = webClient.DownloadString("http://spatialreference.org/ref/esri/" + projectionData.ESRI.ToString() + "/proj4/");
+                        projectionData.Proj4 = await httpClient.GetStringAsync("http://spatialreference.org/ref/esri/" + projectionData.ESRI.ToString() + "/proj4/");
                         outputRecords.Add(projectionData);
                     }
-                    catch (WebException) {
+                    catch (HttpRequestException) {
                         Console.WriteLine("Failed to get data for ESRI={0}", projectionData.ESRI);
                     }
                 }
                 else if (ocadToEpsg.CodeAuthority == "SR-ORG") {
                     try {
                         projectionData.SR = ocadToEpsg.Code;
-                        projectionData.Proj4 = webClient.DownloadString("http://spatialreference.org/ref/sr-org/" + projectionData.SR.ToString() + "/proj4/");
+                        projectionData.Proj4 = await httpClient.GetStringAsync("http://spatialreference.org/ref/sr-org/" + projectionData.SR.ToString() + "/proj4/");
                         outputRecords.Add(projectionData);
                     }
-                    catch (WebException) {
+                    catch (HttpRequestException) {
                         Console.WriteLine("Failed to get data for SR={0}", projectionData.SR);
                     }
                 }
@@ -152,8 +147,7 @@ namespace ProjectionDump
 
             outputRecords.Sort((r1, r2) => r1.OCADId.CompareTo(r2.OCADId));
 
-            CsvWriter csvWriter = new CsvWriter(writer);
-            csv.Configuration.RegisterClassMap<ProjectionDataMapOutput>();
+            CsvWriter csvWriter = CsvWriter.Create(writer);
             csvWriter.WriteRecords(outputRecords);
 
             csWriter.WriteLine("new OcadToProj4Projection[] {");
@@ -165,63 +159,38 @@ namespace ProjectionDump
         }
     }
 
-    public class ProjectionData
+    [CsvRecord]
+    public partial class ProjectionData
     {
+        [CsvColumn(Index = 0)]
         public string OcadCoordinateSystem { get; set; }
+        [CsvColumn(Index = 1)]
         public string OcadZone { get; set; }
+        [CsvColumn(Index = 2)]
         public int OCADId { get; set; }
+        [CsvColumn(Index = 3, Optional = true), CsvDefault(0)]
         public int EPSG { get; set; }
+        [CsvColumn(Index = 4, Optional = true), CsvDefault(0)]
         public int ESRI { get; set; }
+        [CsvColumn(Index = 5, Optional = true), CsvDefault(0)]
         public int SR { get; set; }
+        [CsvColumn(Index = 6, Optional = true)]
         public string Proj4 { get; set; }
     }
 
-    public sealed class ProjectionDataMapInput: CsvClassMap<ProjectionData>
+    [CsvRecord]
+    public partial class OcadGridId2Epsg
     {
-        public ProjectionDataMapInput()
-        {
-            Map(m => m.OcadCoordinateSystem).Index(0);
-            Map(m => m.OcadZone).Index(1);
-            Map(m => m.OCADId).Index(2);
-            Map(m => m.EPSG).Index(3).Default(0);
-            Map(m => m.ESRI).Index(4).Default(0);
-            Map(m => m.SR).Index(5).Default(0);
-        }
-    }
-
-    public sealed class ProjectionDataMapOutput : CsvClassMap<ProjectionData>
-    {
-        public ProjectionDataMapOutput()
-        {
-            Map(m => m.OcadCoordinateSystem).Index(0);
-            Map(m => m.OcadZone).Index(1);
-            Map(m => m.OCADId).Index(2);
-            Map(m => m.EPSG).Index(3).Default(0);
-            Map(m => m.ESRI).Index(4).Default(0);
-            Map(m => m.SR).Index(5).Default(0);
-            Map(m => m.Proj4).Index(6);
-        }
-    }
-
-    public class OcadGridId2Epsg
-    {
+        [CsvColumn(Index = 0)]
         public int OcadCoordinateSystem { get; set; }
+        [CsvColumn(Index = 1, Optional = true), CsvDefault(0)]
         public int Code { get; set; }
+        [CsvColumn(Index = 2, Optional = true), CsvDefault("")]
         public string CodeAuthority { get; set; }
+        [CsvColumn(Index = 3)]
         public string OcadZoneName { get; set; }
+        [CsvColumn(Index = 4, Optional = true), CsvDefault("")]
         public string Comment { get; set; }
-    }
-
-    public sealed class OcadGrid2EpsgMapInput : CsvClassMap<OcadGridId2Epsg>
-    {
-        public OcadGrid2EpsgMapInput()
-        {
-            Map(m => m.OcadCoordinateSystem).Index(0);
-            Map(m => m.Code).Index(1).Default(0);
-            Map(m => m.CodeAuthority).Index(2).Default("");
-            Map(m => m.OcadZoneName).Index(3);
-            Map(m => m.Comment).Index(4).Default("");
-        }
     }
 
 

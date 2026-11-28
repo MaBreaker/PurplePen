@@ -393,18 +393,19 @@ namespace PurplePen.Livelox
 
             // now, we're creating the request, when all tokens are fresh
             var request = call.RequestContext.CreateRequest();
-            _ = httpClient.SendAsync(request, call.CancellationSource.Token).ContinueWith(task =>
-            {
-                ResponseCallback(task, call);
-            }, TaskScheduler.Default);
+            _ = ResponseCallbackAsync(request, call);
             requestCreatedCallback?.Invoke(call);
         }
 
-        private void ResponseCallback<T>(Task<HttpResponseMessage> task, LiveloxApiCall<T> call) where T : new()
+        private async Task ResponseCallbackAsync<T>(HttpRequestMessage request, LiveloxApiCall<T> call) where T : new()
         {
             try
             {
-                if (task.IsCanceled)
+                try
+                {
+                    call.Response = await httpClient.SendAsync(request, call.CancellationSource.Token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
                 {
                     if (call.CancellationSource?.IsCancellationRequested == true)
                     {
@@ -418,15 +419,12 @@ namespace PurplePen.Livelox
                     call.Callback(call);
                     return;
                 }
-
-                if (task.IsFaulted)
+                catch (Exception ex)
                 {
-                    call.Exception = task.Exception?.InnerException ?? task.Exception;
+                    call.Exception = ex;
                     call.Callback(call);
                     return;
                 }
-
-                call.Response = task.Result;
 
                 if (!call.Response.IsSuccessStatusCode)
                 {
@@ -464,7 +462,7 @@ namespace PurplePen.Livelox
                     return;
                 }
 
-                call.Result = ReadResponsePayload<T>(call.Response);
+                call.Result = await ReadResponsePayloadAsync<T>(call.Response).ConfigureAwait(false);
                 call.Response.Dispose();
                 call.Callback(call);
             }
@@ -494,7 +492,7 @@ namespace PurplePen.Livelox
             }
         }
 
-        private static T ReadResponsePayload<T>(HttpResponseMessage response) where T : new()
+        private static async Task<T> ReadResponsePayloadAsync<T>(HttpResponseMessage response) where T : new()
         {
             // kind of a hack to handle void returns
             if (typeof(T) == typeof(LiveloxApiNullResponse))
@@ -502,7 +500,7 @@ namespace PurplePen.Livelox
                 return new T();
             }
 
-            using (var responseStream = response.Content.ReadAsStreamAsync().Result)
+            using (var responseStream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
             {
                 using (var responseReader = new StreamReader(responseStream))
                 {
@@ -618,69 +616,45 @@ namespace PurplePen.Livelox
                 },
                 Client = this
             };
-            _ = httpClient.SendAsync(tokenRequest, call.CancellationSource.Token).ContinueWith(task =>
-            {
-                ReadTokenResponseCallback(task, call);
-            }, TaskScheduler.Default);
+            _ = ReadTokenResponseCallbackAsync(tokenRequest, call);
             requestCreatedCallback?.Invoke(call);
         }
 
-        private void ReadTokenResponseCallback(Task<HttpResponseMessage> task, LiveloxApiCall<OAuth2TokenInformation> call)
+        private async Task ReadTokenResponseCallbackAsync(HttpRequestMessage tokenRequest, LiveloxApiCall<OAuth2TokenInformation> call)
         {
             try
             {
-                if (task.IsCanceled)
-                {
-                    call.Exception = new OperationCanceledException();
-                    call.Callback(call);
-                    return;
-                }
-
-                if (task.IsFaulted)
-                {
-                    call.Exception = task.Exception?.InnerException ?? task.Exception;
-                    call.Callback(call);
-                    return;
-                }
-
-                call.Response = task.Result;
+                call.Response = await httpClient.SendAsync(tokenRequest, call.CancellationSource.Token).ConfigureAwait(false);
 
                 if (!call.Response.IsSuccessStatusCode)
                 {
-                    OAuth2Exception oauth2Exception;
-                    using (var reader = new StreamReader(call.Response.Content.ReadAsStreamAsync().Result))
-                    {
-                        var responseText = reader.ReadToEnd();
-                        
-                        if (responseText.Length < 1)
-                            responseText = call.Response.ReasonPhrase;
+                    var errorResponseText = await call.Response.Content.ReadAsStringAsync().ConfigureAwait(false);
 
-                        oauth2Exception = new OAuth2Exception(call.Response.StatusCode, responseText, new HttpRequestException($"Response status code does not indicate success: {(int)call.Response.StatusCode} ({call.Response.ReasonPhrase})."));
-                    }
+                    if (errorResponseText.Length < 1)
+                        errorResponseText = call.Response.ReasonPhrase;
+
+                    var oauth2Exception = new OAuth2Exception(call.Response.StatusCode, errorResponseText, new HttpRequestException($"Response status code does not indicate success: {(int)call.Response.StatusCode} ({call.Response.ReasonPhrase})."));
                     call.Response.Dispose();
                     call.Exception = oauth2Exception;
                     call.Callback(call);
                     return;
                 }
 
-                using (var reader = new StreamReader(call.Response.Content.ReadAsStreamAsync().Result))
+                var responseText = await call.Response.Content.ReadAsStringAsync().ConfigureAwait(false);
+
+                var tokenEndpointParameters = JsonConvert.DeserializeObject<Dictionary<string, string>>(responseText);
+
+                var accessToken = tokenEndpointParameters["access_token"];
+                var refreshToken = tokenEndpointParameters["refresh_token"];
+                var expiresIn = tokenEndpointParameters["expires_in"];
+
+                call.Result = new OAuth2TokenInformation()
                 {
-                    var responseText = reader.ReadToEnd();
-
-                    var tokenEndpointParameters = JsonConvert.DeserializeObject<Dictionary<string, string>>(responseText);
-
-                    var accessToken = tokenEndpointParameters["access_token"];
-                    var refreshToken = tokenEndpointParameters["refresh_token"];
-                    var expiresIn = tokenEndpointParameters["expires_in"];
-
-                    call.Result = new OAuth2TokenInformation()
-                    {
-                        AccessToken = accessToken,
-                        RefreshToken = refreshToken,
-                        ExpirationTime = DateTime.UtcNow.AddSeconds(Convert.ToInt32(expiresIn)).AddSeconds(-30) // to avoid trouble when the access token is just about to expire
-                    };
-                    call.Callback(call);
-                }
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken,
+                    ExpirationTime = DateTime.UtcNow.AddSeconds(Convert.ToInt32(expiresIn)).AddSeconds(-30) // to avoid trouble when the access token is just about to expire
+                };
+                call.Callback(call);
                 call.Response.Dispose();
             }
             catch (Exception ex)
