@@ -19,21 +19,6 @@ using static PurplePen.ViewModels.SelectLocationsForMoveDialogViewModel;
 namespace PurplePen.ViewModels.Livelox
 {
     /// <summary>
-    /// Simple Message Dialog
-    /// </summary>
-    /*
-    public enum SimpleDialogType { None, Info, Error, Question }
-    public enum SimpleDialogResult { None, OK, Yes, No, Cancel }
-
-    public class DialogRequestedEventArgs : EventArgs
-    {
-        public SimpleDialogType DialogType { get; set; }
-        public string Message { get; set; } = string.Empty;
-        public string Title { get; set; } = string.Empty;
-    }
-    */
-
-    /// <summary>
     /// ViewModel for publishing events to Livelox.
     /// Manages user authentication, event creation/update, and file uploads.
     ///
@@ -100,6 +85,9 @@ namespace PurplePen.ViewModels.Livelox
         private bool showExistingEventPanel;
 
         [ObservableProperty]
+        private bool showMessagePanel;
+
+        [ObservableProperty]
         private bool showPublishButton;
 
         [ObservableProperty]
@@ -134,26 +122,6 @@ namespace PurplePen.ViewModels.Livelox
 
         [ObservableProperty]
         private bool canPublish = true;
-
-        /*
-        [ObservableProperty]
-        private SimpleDialogType pendingDialogType = SimpleDialogType.None;
-
-        [ObservableProperty]
-        private string? pendingDialogMessage;
-
-        [ObservableProperty]
-        private string? pendingDialogTitle;
-
-        [ObservableProperty]
-        private SimpleDialogResult pendingDialogResult = SimpleDialogResult.None;
-
-        /// Event raised when dialog is requested
-        public event EventHandler<DialogRequestedEventArgs>? DialogRequested;
-
-        /// Event raised when dialog is completed  
-        public event EventHandler? DialogCompleted;
-        */
 
         /// <summary>
         /// Initializes the dialog with existing event data if available.
@@ -250,6 +218,9 @@ namespace PurplePen.ViewModels.Livelox
                     PersonId = -1
                 });
                 SelectedUser = AvailableUsers[0];
+                
+                // Skip consent dialog if user has selected remember tickbox and user is valid
+                DialogState = LiveloxDialogType.Publish; 
             }
 
             UpdateDialogState();
@@ -302,16 +273,20 @@ namespace PurplePen.ViewModels.Livelox
             if (DialogState == null)
                 return;
 
+            ShowConsentPanel = false;
+            ShowSettingsPanel = false;
+            ShowUserPanel = false;
+            ShowExistingEventPanel = false;
+            ShowMessagePanel = true;
             ProgressError = false;
             ProgressColor = "Blue";
             ProgressValue = 0;
 
+
             if (DialogState == LiveloxDialogType.Consent)
             {
-                ShowSettingsPanel = false;
-                ShowUserPanel = false;
-                ShowExistingEventPanel = false;
                 ShowConsentPanel = true;
+                ShowMessagePanel = false;
                 ShowContinueButton = true;
                 ShowPublishButton = false;
                 ShowPublishOtherButton = false;
@@ -330,7 +305,6 @@ namespace PurplePen.ViewModels.Livelox
                 ShowSettingsPanel = true;
                 ShowUserPanel = AvailableUsers.Count > 0;
                 ShowExistingEventPanel = existingImportableEvent?.ImportedEvent != null;
-                ShowConsentPanel = false;
                 ShowContinueButton = false;
                 ShowPublishButton = !ShowExistingEventPanel;
                 ShowPublishOtherButton = !ShowPublishButton;
@@ -340,10 +314,6 @@ namespace PurplePen.ViewModels.Livelox
             }
             else if (DialogState == LiveloxDialogType.OpenNew)
             {
-                ShowSettingsPanel = false;
-                ShowUserPanel = false;
-                ShowExistingEventPanel = false;
-                ShowConsentPanel = false;
                 ShowContinueButton = false;
                 ShowPublishButton = false;
                 ShowPublishOtherButton = false;
@@ -358,10 +328,6 @@ namespace PurplePen.ViewModels.Livelox
             }
             else if (DialogState == LiveloxDialogType.OpenUpdate)
             {
-                ShowSettingsPanel = false;
-                ShowUserPanel = false;
-                ShowExistingEventPanel = false;
-                ShowConsentPanel = false;
                 ShowContinueButton = false;
                 ShowPublishButton = false;
                 ShowPublishOtherButton = false;
@@ -376,10 +342,6 @@ namespace PurplePen.ViewModels.Livelox
             }
             else // Error
             {
-                ShowSettingsPanel = false;
-                ShowUserPanel = false;
-                ShowExistingEventPanel = false;
-                ShowConsentPanel = false;
                 ShowContinueButton = false;
                 ShowPublishButton = false;
                 ShowPublishOtherButton = false;
@@ -465,8 +427,7 @@ namespace PurplePen.ViewModels.Livelox
 
         private async Task RequestConsentAsync(bool rememberConsent)
         {
-            // For now, we'll assume the dialog shows and returns a result
-
+            // Request user consent 
             var refreshTokenLifeLength = rememberConsent
                 ? (TimeSpan?)null
                 : TimeSpan.FromHours(1);
@@ -501,6 +462,23 @@ namespace PurplePen.ViewModels.Livelox
                                 .ToArray();
                             settingsProvider.SaveSettings(settings);
                         }
+
+                        User? existinguser = AvailableUsers.FirstOrDefault(predicate: u => u != null && u.PersonId == user.PersonId, defaultValue: null);
+                        if (existinguser == null)
+                        {
+                            existinguser = user;
+                            AvailableUsers.Add(existinguser);
+                        }
+
+                        if (AvailableUsers.FirstOrDefault(predicate: u => u != null && u.PersonId == -1, defaultValue: null) == null)
+                        {
+                            AvailableUsers.Add(new User
+                            {
+                                FirstName = $"[{LiveloxResources.AnotherUser}]",
+                                PersonId = -1
+                            });
+                        }
+                        SelectedUser = existinguser;
 
                         ProgressLoading = false;
                         ProgressMessage = "";
