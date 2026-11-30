@@ -1780,8 +1780,7 @@ Pentru a remedia acceastă problemă, căutați și instalați fonturile listate
 
 Rezoluția imaginii indică câți pixeli sau puncte sunt în imagine pentru fiecare inch de pe harta tipărită pe hârtie; termenul uzual "dots per inch" sau "dpi".
 
-Scara hărții indică relația dintre harta tipărită pe hârtie si realitatea din teren.
-</value>
+Scara hărții indică relația dintre harta tipărită pe hârtie si realitatea din teren.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Rezoluția imaginii:</value>

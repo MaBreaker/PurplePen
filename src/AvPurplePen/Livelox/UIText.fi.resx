@@ -117,25 +117,27 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Livelox_Publish_learnMoreLink_Text" xml:space="preserve">
+  <data name="Livelox_Title_learnMoreLink_Text" xml:space="preserve">
     <value>Tutustu tarkemmin Livelox palveluun</value>
   </data>
-  <data name="Livelox_Publish_informationLabel_Text" xml:space="preserve">
-    <value>Livelox on verkkopohjainen sovellus suunnistustapahtumien reittien analysointiin. Osallistujat tallentavat reittinsä reaaliajassa mobiilisovelluksella tai lataavat ne palveluun jälkikäteen GPS-laitteesta. Suunnistusharjoitusten tai -kilpailujen järjestäjänä voit julkaista karttoja ja ratoja Livelox palvelussa, jolloin katsojat voivat seurata kilpailijoita reaaliajassa ja osallistujat voivat analysoida reitinvalintojaan kilpailun jälkeen.</value>
+  <data name="Livelox_Title_informationLabel_Text" xml:space="preserve">
+    <value>Livelox on verkkopohjainen sovellus suunnistustapahtumien reittien analysointiin. Osallistujat tallentavat reittinsä reaaliajassa mobiilisovelluksella tai lataavat ne palveluun jälkikäteen GPS-laitteesta.
+
+Suunnistusharjoitusten tai -kilpailujen järjestäjänä voit julkaista karttoja ja ratoja Livelox palvelussa, jolloin katsojat voivat seurata kilpailijoita reaaliajassa ja osallistujat voivat analysoida reitinvalintojaan kilpailun jälkeen.</value>
   </data>
   <data name="Livelox_Publish_removeUserLink_Text" xml:space="preserve">
     <value>Poista käyttäjä Purple Pen ohjelmasta</value>
   </data>
-  <data name="Livelox_Publish_userLabel_Text" xml:space="preserve">
+  <data name="Livelox_Settings_userLabel_Text" xml:space="preserve">
     <value>Livelox käyttäjä</value>
   </data>
-  <data name="Livelox_Publish_resolutionLabel_Text" xml:space="preserve">
+  <data name="Livelox_Settings_resolutionLabel_Text" xml:space="preserve">
     <value>Resoluutio (pikseliä per metri maastossa):</value>
   </data>
-  <data name="Livelox_Publish_settingsGroupBox_Text" xml:space="preserve">
+  <data name="Livelox_Settings_settingsGroupBox_Text" xml:space="preserve">
     <value>Asetukset</value>
   </data>
-  <data name="Livelox_Publish_showSettingsCheckBox_Text" xml:space="preserve">
+  <data name="Livelox_Settings_showSettingsCheckBox_Text" xml:space="preserve">
     <value>Näytä asetukset</value>
   </data>
   <data name="Livelox_Publish_editEventLink_Text" xml:space="preserve">
@@ -147,19 +149,19 @@
   <data name="Livelox_Publish_existingEventGroupBox_Text" xml:space="preserve">
     <value>Kartta ja radat on julkaistu oheiseen Livelox tapahtumaan</value>
   </data>
-  <data name="Livelox_Publish_updateEventButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_updateButton_Text" xml:space="preserve">
     <value>Päivitä tapahtuma</value>
   </data>
-  <data name="Livelox_Publish_publishToOtherEventButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_publishNewButton_Text" xml:space="preserve">
     <value>Uusi tapahtuma</value>
   </data>
-  <data name="Livelox_Publish_publishButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_publishButton_Text" xml:space="preserve">
     <value>Julkaise</value>
   </data>
-  <data name="Livelox_Publish_cancelButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_cancelButton_Text" xml:space="preserve">
     <value>Peruuta</value>
   </data>
-  <data name="Livelox_Publish_title_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_title_Text" xml:space="preserve">
     <value>Julkaise Livelox palveluun</value>
   </data>
   <data name="Livelox_Consent_rememberConsentCheckBox_Text" xml:space="preserve">
@@ -172,19 +174,34 @@ Kun painat alla olevaa Jatka-painiketta, sinut ohjataan Livelox palveluun hyväk
 
 Mikäli haluat antaa luvan vain yksittäistä tapahtumaa varten, poista valinta kohdasta "Muista valintani tällä laitteella".</value>
   </data>
-  <data name="Livelox_Consent_okButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_continueButton_Text" xml:space="preserve">
     <value>Jatka</value>
   </data>
   <data name="Livelox_Consent_title_Text" xml:space="preserve">
     <value>Anna lupa yhdistää Livelox tunnukseesi</value>
   </data>
-  <data name="Livelox_Consent_cancelButton_Text" xml:space="preserve">
-    <value>Peruuta</value>
-  </data>
-  <data name="Livelox_Consent_continueButton_Text" xml:space="preserve">
-    <value>Jatka</value>
-  </data>
-  <data name="Livelox_Publish_openButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_openButton_Text" xml:space="preserve">
     <value>Avaa</value>
+  </data>
+  <data name="Livelox_Consent_labelTitle_Text" xml:space="preserve">
+    <value>Hyväksy</value>
+  </data>
+  <data name="Livelox_Settings_labelTitle_Text" xml:space="preserve">
+    <value>Asetukset</value>
+  </data>
+  <data name="Livelox_Publish_labelTitle_Text" xml:space="preserve">
+    <value>Julkaise</value>
+  </data>
+  <data name="Livelox_Final_labelTitle_Text" xml:space="preserve">
+    <value>Näytä Livelox palvelussa</value>
+  </data>
+  <data name="Livelox_Wizard_nextButton_Text" xml:space="preserve">
+    <value>_Seuraava &gt;</value>
+  </data>
+  <data name="Livelox_Wizard_backButton_Text" xml:space="preserve">
+    <value>&lt; _Edellinen</value>
+  </data>
+  <data name="Livelox_Publish_informationLabel_Text" xml:space="preserve">
+    <value>Lähetä ja julkaise tapahtuman tiedot Livelox palvelussa.</value>
   </data>
 </root>

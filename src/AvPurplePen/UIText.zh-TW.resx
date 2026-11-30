@@ -2619,8 +2619,7 @@
 
 圖像的解析度表示在紙質地圖上每英寸圖像中有多少像素或點；通常稱為每英寸點數或“dpi”。
 
-地圖的比例尺表示紙質地圖與真實世界的關係。
-</value>
+地圖的比例尺表示紙質地圖與真實世界的關係。</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>圖像解析度：</value>

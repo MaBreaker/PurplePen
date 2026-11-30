@@ -88,10 +88,7 @@
   <!-- Builds the bundle's PurplePen.icns from the PNGs above with iconutil (part of every macOS
        install, no Xcode needed), and adds it to Contents/Resources. Info.plist refers to it by
        name. The output name includes the family so that switching family rebuilds it. -->
-  <Target Name="BuildMacAppIcon"
-          Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'macos'"
-          Inputs="@(_MacIconsetPng)"
-          Outputs="$(IntermediateOutputPath)$(MacIconFamily).icns">
+  <Target Name="BuildMacAppIcon" Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'macos'" Inputs="@(_MacIconsetPng)" Outputs="$(IntermediateOutputPath)$(MacIconFamily).icns">
     <PropertyGroup>
       <_MacIconsetDir>$(IntermediateOutputPath)$(MacIconFamily).iconset</_MacIconsetDir>
     </PropertyGroup>
@@ -100,9 +97,7 @@
     <Exec Command="iconutil --convert icns &quot;$(_MacIconsetDir)&quot; --output &quot;$(IntermediateOutputPath)$(MacIconFamily).icns&quot;" />
     <RemoveDir Directories="$(_MacIconsetDir)" />
   </Target>
-  <Target Name="AddMacAppIcon"
-          DependsOnTargets="BuildMacAppIcon"
-          Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'macos'">
+  <Target Name="AddMacAppIcon" DependsOnTargets="BuildMacAppIcon" Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'macos'">
     <ItemGroup>
       <BundleResource Include="$(IntermediateOutputPath)$(MacIconFamily).icns" LogicalName="PurplePen.icns" />
     </ItemGroup>
@@ -114,16 +109,9 @@
        PurplePenCore, and the sample event) are looked up next to the assemblies (see
        Util.GetFileInAppDirectory), so send them to Contents/MonoBundle along with the assemblies,
        keeping their subdirectories. -->
-  <Target Name="PlaceMacContentFiles"
-          BeforeTargets="_ComputePublishLocation"
-          Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'macos'">
+  <Target Name="PlaceMacContentFiles" BeforeTargets="_ComputePublishLocation" Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'macos'">
     <ItemGroup>
-      <ResolvedFileToPublish Update="@(ResolvedFileToPublish)"
-                             PublishFolderType="Assembly"
-                             Condition="'%(ResolvedFileToPublish.PublishFolderType)' == '' And
-                                        ('%(Extension)' == '.ttf' Or '%(Extension)' == '.otf' Or
-                                         '%(Extension)' == '.ppen' Or '%(Extension)' == '.ocd' Or
-                                         '%(Filename)%(Extension)' == 'symbols.xml')" />
+      <ResolvedFileToPublish Update="@(ResolvedFileToPublish)" PublishFolderType="Assembly" Condition="'%(ResolvedFileToPublish.PublishFolderType)' == '' And&#xD;&#xA;                                        ('%(Extension)' == '.ttf' Or '%(Extension)' == '.otf' Or&#xD;&#xA;                                         '%(Extension)' == '.ppen' Or '%(Extension)' == '.ocd' Or&#xD;&#xA;                                         '%(Filename)%(Extension)' == 'symbols.xml')" />
     </ItemGroup>
   </Target>
 
@@ -137,9 +125,7 @@
        already created from it. That item is replaced with Remove and Include: inside a target,
        MSBuild ignores Update, and an item element with only metadata then sets that metadata on
        every item of the type, which once turned off every runtime feature switch at once. -->
-  <Target Name="DisableMacHybridGlobalization"
-          BeforeTargets="PrepareForBuild"
-          Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'macos'">
+  <Target Name="DisableMacHybridGlobalization" BeforeTargets="PrepareForBuild" Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'macos'">
     <PropertyGroup>
       <HybridGlobalization>false</HybridGlobalization>
     </PropertyGroup>
@@ -232,27 +218,33 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="Livelox\UIText.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>UIText.resx</DependentUpon>
-    </Compile>
     <Compile Update="UIText.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>UIText.resx</DependentUpon>
     </Compile>
-    <Compile Update="Views\Dialogs\SwitchLanguageDialog.axaml.cs">
-      <DependentUpon>SwitchLanguageDialog.axaml</DependentUpon>
-    </Compile>
-    <Compile Update="Views\Livelox\LiveloxText.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>LiveloxText.resx</DependentUpon>
-    </Compile>
     <Compile Update="UIText.*.Designer.cs">
       <DependentUpon>UIText.resx</DependentUpon>
     </Compile>
+    <Compile Update="Views\Dialogs\SwitchLanguageDialog.axaml.cs">
+      <DependentUpon>SwitchLanguageDialog.axaml</DependentUpon>
+    </Compile>
+    <Compile Update="Livelox\UIText.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>UIText.resx</DependentUpon>
+    </Compile>
+	<!--
+    <Compile Update="Views\Livelox\LiveloxWizard.axaml.cs">
+      <DependentUpon>LiveloxWizard.axaml</DependentUpon>
+    </Compile>
+    <Compile Update="Views\Livelox\LiveloxTitlePage.axaml.cs">
+      <DependentUpon>LiveloxTitlePage.axaml</DependentUpon>
+    </Compile>
+    <Compile Update="Views\Livelox\LiveloxTitlePage.axaml.cs">
+      <DependentUpon>LiveloxTitlePage.axaml</DependentUpon>
+    </Compile>
+	-->
   </ItemGroup>
 
   <ItemGroup>
@@ -260,25 +252,16 @@
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>UIText.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <EmbeddedResource Update="Views\Livelox\ConsentRedirectionDialogText.resx">
-      <Generator></Generator>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Views\Livelox\LiveloxText.resx">
-      <SubType>Designer</SubType>
-      <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>LiveloxText.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Views\Livelox\PublishToLiveloxDialogText.resx">
-      <Generator></Generator>
+    <EmbeddedResource Update="UIText.*.resx">
+      <DependentUpon>UIText.resx</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="Livelox\UIText.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>UIText.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <EmbeddedResource Update="UIText.*.resx">
-      <DependentUpon>UIText.resx</DependentUpon>
-    </EmbeddedResource>
-  </ItemGroup>
+    <EmbeddedResource Update="Livelox\UIText.*.resx">
+      <DependentUpon>Livelox\UIText.resx</DependentUpon>
+    </EmbeddedResource>  </ItemGroup>
   <PropertyGroup>
     <AssemblyName>PurplePen</AssemblyName>
     <RootNamespace>AvPurplePen</RootNamespace>

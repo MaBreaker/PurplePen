@@ -1779,8 +1779,7 @@ For å rette på problemet må fonten installeres eller en annen font velges. Et
     <value>Når du benyttet en bildefil som kartgrundlag må du legge inn oppløsninga på filen og kartskalaen.
 
 Oppløsninga på bildet angir hvor mange punkter / tomme på utskriften. Vanligvis betegnes dette "dots per inch eller dpi.
-Kartets skala angir forholdet mellom utskrift av kartet og virkeligheten.
-</value>
+Kartets skala angir forholdet mellom utskrift av kartet og virkeligheten.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Bildeoppløsning:</value>

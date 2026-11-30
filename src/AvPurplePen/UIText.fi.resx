@@ -2677,8 +2677,7 @@ Korjataksesi ongelman, etsi ja asenna alla listatut fontit ja käynnistä Purple
 
 Kuvan resoluutio kertoo, kuinka monta pikseliä tai pistettä kuvassa on jokaista kartan tuumaa kohden (dots per inch, DPI).
 
-Kartan mittakaava kertoo kartan ja sen esittämän todellisen maaston mittojen välisen suhteen.
-</value>
+Kartan mittakaava kertoo kartan ja sen esittämän todellisen maaston mittojen välisen suhteen.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Kuvan resoluutio:</value>
@@ -2704,8 +2703,7 @@ Kartan mittakaava kertoo kartan ja sen esittämän todellisen maaston mittojen v
   <data name="NewEventBitmapScale_pdfScaleLabel_Text" xml:space="preserve">
     <value>Kun käytät PDF-tiedostoa karttana, sinun on määritettävä kartan mittakaava. 
 
-Mittakaava ilmaisee kartan ja sen kuvaaman todellisen maaston mittojen välisen suhteen.
-</value>
+Mittakaava ilmaisee kartan ja sen kuvaaman todellisen maaston mittojen välisen suhteen.</value>
   </data>
   <data name="NewEventDirectory_newEventDirectoryLabel_Text" xml:space="preserve">
     <value>Mihin kansioon (hakemistoon) tapahtuma tallennetaan?</value>

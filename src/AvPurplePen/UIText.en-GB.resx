@@ -2697,8 +2697,7 @@ To fix this problem, find and install the fonts listed below with the Windows Co
 
 The resolution of the image indicates how may pixels or dots are in the image for each inch on the paper map; usually termed dots per inch or "dpi".
 
-The scale of the map indicates the relationship between the paper map and the real world.
-</value>
+The scale of the map indicates the relationship between the paper map and the real world.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Image resolution:</value>

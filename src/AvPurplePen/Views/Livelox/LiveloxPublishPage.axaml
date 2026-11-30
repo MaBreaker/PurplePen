@@ -1,0 +1,51 @@
+<!--
+    Livelox wizard page 3: Call, shown only with consent
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels.Livelox"
+		     xmlns:assets="using:AvPurplePen.Livelox"
+             xmlns:resx="using:AvPurplePen"
+			 xmlns:avutil="using:AvUtil"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="520" d:DesignHeight="360"
+             x:Class="AvPurplePen.Views.Livelox.LiveloxPublishPage"
+             x:DataType="vm:LiveloxWizardViewModel">
+
+	<!-- The ViewModel requires constructor arguments; the wizard supplies the inherited DataContext.
+	<Design.DataContext>
+		<vm:LiveloxWizardViewModel/>
+	</Design.DataContext>
+	-->
+
+    <StackPanel Spacing="12">
+		<TextBlock TextWrapping="Wrap"
+		   Text="{x:Static assets:UIText.Livelox_Publish_informationLabel_Text}"/>
+		<!-- Existing event section -->
+		<Border Background="#E8F4F8"
+				BorderBrush="#4A90E2"
+				BorderThickness="1"
+				CornerRadius="4"
+			    IsVisible="{Binding ShowExistingEventPanel}"
+				Padding="15"
+				Margin="0,8,0,0">
+			<StackPanel Spacing="8">
+				<TextBlock Text="{x:Static assets:UIText.Livelox_Publish_existingEventGroupBox_Text}"
+							FontWeight="SemiBold"
+							Foreground="#333" />
+				<Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="15" RowSpacing="5">
+					<TextBlock Grid.Row="0" Grid.Column="0" Text="Name:" Foreground="#666" />
+					<TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding EventName}" Foreground="#333" />
+
+					<TextBlock Grid.Row="1" Grid.Column="0" Text="Organizers:" Foreground="#666" />
+					<TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding EventOrganizers}" Foreground="#333" />
+
+					<TextBlock Grid.Row="2" Grid.Column="0" Text="Time:" Foreground="#666" />
+					<TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding EventTimeInterval}" Foreground="#333" />
+				</Grid>
+			</StackPanel>
+		</Border>
+    </StackPanel>
+</UserControl>

@@ -173,4 +173,7 @@ Haluatko avata tapahtuman hallintasivun Livelox-palvelussa?</value>
   <data name="UnknownError" xml:space="preserve">
     <value>Tunnistamaton virhe !</value>
   </data>
+  <data name="ConsentSucceeded" xml:space="preserve">
+    <value>Hyväksyntä onnistui, jatka  seuraavaan vaiheeseen.</value>
+  </data>
 </root>

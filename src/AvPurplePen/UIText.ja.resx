@@ -2410,8 +2410,7 @@ OKを押し、コンピュータ上で地図ファイルのコピーを探して
 
 画像の解像度は、紙上での1インチ当たりにどれだけの個数の画像ピクセル（ドット）が割り当てられるかを表します; 「dpi」(dot per inch)の単位で表示されます。
 
-地図の縮尺は、地図上での距離と現地における対応する距離の比を表します。
-</value>
+地図の縮尺は、地図上での距離と現地における対応する距離の比を表します。</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>画像の解像度</value>

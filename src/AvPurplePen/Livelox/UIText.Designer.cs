@@ -61,20 +61,11 @@ namespace AvPurplePen.Livelox {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cancel.
+        ///   Looks up a localized string similar to Status.
         /// </summary>
-        public static string Livelox_Consent_cancelButton_Text {
+        public static string Livelox_Call_labelTitle_Text {
             get {
-                return ResourceManager.GetString("Livelox_Consent_cancelButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Continue.
-        /// </summary>
-        public static string Livelox_Consent_continueButton_Text {
-            get {
-                return ResourceManager.GetString("Livelox_Consent_continueButton_Text", resourceCulture);
+                return ResourceManager.GetString("Livelox_Call_labelTitle_Text", resourceCulture);
             }
         }
         
@@ -92,11 +83,11 @@ namespace AvPurplePen.Livelox {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Continue.
+        ///   Looks up a localized string similar to Consent.
         /// </summary>
-        public static string Livelox_Consent_okButton_Text {
+        public static string Livelox_Consent_labelTitle_Text {
             get {
-                return ResourceManager.GetString("Livelox_Consent_okButton_Text", resourceCulture);
+                return ResourceManager.GetString("Livelox_Consent_labelTitle_Text", resourceCulture);
             }
         }
         
@@ -119,11 +110,11 @@ namespace AvPurplePen.Livelox {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cancel.
+        ///   Looks up a localized string similar to Show in Livelox.
         /// </summary>
-        public static string Livelox_Publish_cancelButton_Text {
+        public static string Livelox_Final_labelTitle_Text {
             get {
-                return ResourceManager.GetString("Livelox_Publish_cancelButton_Text", resourceCulture);
+                return ResourceManager.GetString("Livelox_Final_labelTitle_Text", resourceCulture);
             }
         }
         
@@ -146,7 +137,7 @@ namespace AvPurplePen.Livelox {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Livelox is a web-based application for analysis of routes from orienteering races. Participants record their routes in real time using a mobile app, or upload them from their GPS watches afterwards. As an organizer of orienteering trainings or competitions, you can publish maps and courses to Livelox to let spectators follow the competitors in real time, and to let participants analyze their route choices post-race..
+        ///   Looks up a localized string similar to Upload and publish event details in the Livelox service..
         /// </summary>
         public static string Livelox_Publish_informationLabel_Text {
             get {
@@ -155,47 +146,11 @@ namespace AvPurplePen.Livelox {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Learn more about Livelox.
-        /// </summary>
-        public static string Livelox_Publish_learnMoreLink_Text {
-            get {
-                return ResourceManager.GetString("Livelox_Publish_learnMoreLink_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to OK.
-        /// </summary>
-        public static string Livelox_Publish_okButton_Text {
-            get {
-                return ResourceManager.GetString("Livelox_Publish_okButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Open.
-        /// </summary>
-        public static string Livelox_Publish_openButton_Text {
-            get {
-                return ResourceManager.GetString("Livelox_Publish_openButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Publish.
         /// </summary>
-        public static string Livelox_Publish_publishButton_Text {
+        public static string Livelox_Publish_labelTitle_Text {
             get {
-                return ResourceManager.GetString("Livelox_Publish_publishButton_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Publish new event.
-        /// </summary>
-        public static string Livelox_Publish_publishToOtherEventButton_Text {
-            get {
-                return ResourceManager.GetString("Livelox_Publish_publishToOtherEventButton_Text", resourceCulture);
+                return ResourceManager.GetString("Livelox_Publish_labelTitle_Text", resourceCulture);
             }
         }
         
@@ -209,24 +164,6 @@ namespace AvPurplePen.Livelox {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Resolution (pixels per meter in the terrain):.
-        /// </summary>
-        public static string Livelox_Publish_resolutionLabel_Text {
-            get {
-                return ResourceManager.GetString("Livelox_Publish_resolutionLabel_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Settings.
-        /// </summary>
-        public static string Livelox_Publish_settingsGroupBox_Text {
-            get {
-                return ResourceManager.GetString("Livelox_Publish_settingsGroupBox_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Show in Livelox.
         /// </summary>
         public static string Livelox_Publish_showEventLink_Text {
@@ -236,38 +173,166 @@ namespace AvPurplePen.Livelox {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string Livelox_Settings_labelTitle_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Settings_labelTitle_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Resolution (pixels per meter in the terrain):.
+        /// </summary>
+        public static string Livelox_Settings_resolutionLabel_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Settings_resolutionLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string Livelox_Settings_settingsGroupBox_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Settings_settingsGroupBox_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Show settings.
         /// </summary>
-        public static string Livelox_Publish_showSettingsCheckBox_Text {
+        public static string Livelox_Settings_showSettingsCheckBox_Text {
             get {
-                return ResourceManager.GetString("Livelox_Publish_showSettingsCheckBox_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Publish to Livelox.
-        /// </summary>
-        public static string Livelox_Publish_title_Text {
-            get {
-                return ResourceManager.GetString("Livelox_Publish_title_Text", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Update the event.
-        /// </summary>
-        public static string Livelox_Publish_updateEventButton_Text {
-            get {
-                return ResourceManager.GetString("Livelox_Publish_updateEventButton_Text", resourceCulture);
+                return ResourceManager.GetString("Livelox_Settings_showSettingsCheckBox_Text", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Livelox user to act as.
         /// </summary>
-        public static string Livelox_Publish_userLabel_Text {
+        public static string Livelox_Settings_userLabel_Text {
             get {
-                return ResourceManager.GetString("Livelox_Publish_userLabel_Text", resourceCulture);
+                return ResourceManager.GetString("Livelox_Settings_userLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Livelox is a web-based application for analysis of routes from orienteering races. Participants record their routes in real time using a mobile app, or upload them from their GPS watches afterwards.
+        ///
+        ///As an organizer of orienteering trainings or competitions, you can publish maps and courses to Livelox to let spectators follow the competitors in real time, and to let participants analyze their route choices post-race..
+        /// </summary>
+        public static string Livelox_Title_informationLabel_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Title_informationLabel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Livelox.
+        /// </summary>
+        public static string Livelox_Title_labelTitle_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Title_labelTitle_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Learn more about Livelox.
+        /// </summary>
+        public static string Livelox_Title_learnMoreLink_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Title_learnMoreLink_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &lt; _Back.
+        /// </summary>
+        public static string Livelox_Wizard_backButton_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Wizard_backButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string Livelox_Wizard_cancelButton_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Wizard_cancelButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue.
+        /// </summary>
+        public static string Livelox_Wizard_continueButton_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Wizard_continueButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to _Next &gt;.
+        /// </summary>
+        public static string Livelox_Wizard_nextButton_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Wizard_nextButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OK.
+        /// </summary>
+        public static string Livelox_Wizard_okButton_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Wizard_okButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open.
+        /// </summary>
+        public static string Livelox_Wizard_openButton_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Wizard_openButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Publish.
+        /// </summary>
+        public static string Livelox_Wizard_publishButton_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Wizard_publishButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Publish new event.
+        /// </summary>
+        public static string Livelox_Wizard_publishNewButton_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Wizard_publishNewButton_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Publish to Livelox.
+        /// </summary>
+        public static string Livelox_Wizard_title_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Wizard_title_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update the event.
+        /// </summary>
+        public static string Livelox_Wizard_updateButton_Text {
+            get {
+                return ResourceManager.GetString("Livelox_Wizard_updateButton_Text", resourceCulture);
             }
         }
     }

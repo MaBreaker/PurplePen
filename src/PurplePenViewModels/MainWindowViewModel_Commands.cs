@@ -2758,22 +2758,22 @@ namespace PurplePen.ViewModels
                 settings = new LiveloxPublishSettings();
             }
 
-            var publishToLiveloxDialog = new PublishToLiveloxDialog(controller, symbolDB, settings);
-            publishToLiveloxDialog.InitializeImportableEvent(this, call =>
+            var publishToLiveloxWizard = new LiveloxWizard(controller, symbolDB, settings);
+            publishToLiveloxWizard.InitializeImportableEvent(this, call =>
             {
                 // must invoke on UI thread
                 this.InvokeOnUiThread(() => {
                     controller.EndProgressDialog();
                     if (call.Success)
                     {
-                        publishToLiveloxDialog.ShowDialog(this);
-                        liveloxPublishSettingsPrevious = publishToLiveloxDialog.PublishSettings;
+                        publishToLiveloxWizard.ShowDialog(this);
+                        liveloxPublishSettingsPrevious = publishToLiveloxWizard.PublishSettings;
                     }
                     else
                     {
                         MessageBox.Show(this, call.Exception?.Message, MiscText.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
-                    publishToLiveloxDialog.Dispose();
+                    publishToLiveloxWizard.Dispose();
                 });
             });
 #else
@@ -2791,7 +2791,7 @@ namespace PurplePen.ViewModels
             }
 
             // Create the ViewModel for the Livelox dialog
-            var publishViewModel = new PublishToLiveloxDialogViewModel(controller, symbolDB, settings);
+            var publishViewModel = new LiveloxWizardViewModel(controller, symbolDB, settings);
 
             // Show the dialog
             bool dialogAccepted = await Services.DialogService.ShowDialogAsync(publishViewModel);

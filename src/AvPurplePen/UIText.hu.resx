@@ -2587,8 +2587,7 @@ A probléma megoldására szerezze be és telepítse a Windows vezérlőpultban 
 
 A felbontás azt jelenti, hogy hány pixel/pont található egy inch távolságon a papír térképen; általában "dpi"-ben (dot per inch) van megadva.
 
-A lépték pedig a papír térkép és a valóság arányát adja meg.
-</value>
+A lépték pedig a papír térkép és a valóság arányát adja meg.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Kép felbontása:</value>

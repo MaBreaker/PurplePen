@@ -1,0 +1,142 @@
+<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:PurplePen.ViewModels.Livelox"
+		xmlns:wiz="using:AvPurplePen.Views.Livelox"
+		xmlns:assets="using:AvPurplePen.Livelox"
+		xmlns:resx="using:AvPurplePen"
+		xmlns:controls="using:AvPurplePen.Controls"
+        xmlns:avutil="using:AvUtil"
+        xmlns:misc="using:PurplePen"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		mc:Ignorable="d"
+		x:Class="AvPurplePen.Views.Livelox.LiveloxWizard"
+        Classes="dialog"
+        x:DataType="vm:LiveloxWizardViewModel"
+        x:CompileBindings="True"
+		Title="{x:Static assets:UIText.Livelox_Wizard_title_Text}"
+		Icon="/Assets/transparent.ico"
+		d:DesignWidth="560" d:DesignHeight="380"
+		Width="560" Height="380"
+        CanResize="False"
+        CanMinimize="False"
+        CanMaximize="False"
+		WindowStartupLocation="CenterOwner"
+		ShowInTaskbar="False">
+	
+	<DockPanel>
+
+		<!-- Title panel: white strip with the current page's title, separated
+             from the page area by a dark rule (matching the button panel rule).
+             One title per page; only the current page's title is visible. -->
+		<Border DockPanel.Dock="Top"
+                Background="{DynamicResource InputActiveBackground}"
+                BorderBrush="{DynamicResource DarkGreyBorder}"
+                BorderThickness="0,0,0,1"
+                Padding="16,12">
+			<Panel>
+				<TextBlock Classes="wizardHeader" IsVisible="{Binding IsTitlePage}"
+                           Text="{x:Static assets:UIText.Livelox_Title_labelTitle_Text}"/>
+				<TextBlock Classes="wizardHeader" IsVisible="{Binding IsConsentPage}"
+                           Text="{x:Static assets:UIText.Livelox_Consent_labelTitle_Text}"/>
+				<TextBlock Classes="wizardHeader" IsVisible="{Binding IsCallPage}"
+                           Text="{x:Static assets:UIText.Livelox_Call_labelTitle_Text}"/>
+				<TextBlock Classes="wizardHeader" IsVisible="{Binding IsSettingsPage}"
+                           Text="{x:Static assets:UIText.Livelox_Settings_labelTitle_Text}"/>
+				<TextBlock Classes="wizardHeader" IsVisible="{Binding IsPublishPage}"
+                           Text="{x:Static assets:UIText.Livelox_Publish_labelTitle_Text}"/>
+				<TextBlock Classes="wizardHeader" IsVisible="{Binding IsFinalPage}"
+                           Text="{x:Static assets:UIText.Livelox_Final_labelTitle_Text}"/>
+			</Panel>
+		</Border>
+
+		<!-- Navigation buttons (lower right) -->
+		<Border DockPanel.Dock="Bottom"
+                BorderBrush="{DynamicResource DarkGreyBorder}"
+                BorderThickness="0,1,0,0"
+                Padding="12">
+			<Grid ColumnDefinitions="Auto,*,Auto">
+				<!--
+				<controls:HelpButton Grid.Column="0"
+					 VerticalAlignment="Center"
+					 HelpTopic="CreatingLivelox.htm"/>
+				-->
+				<StackPanel Grid.Column="2"
+							Orientation="Horizontal"
+							Spacing="8">
+					<Button Name="BackButton"
+                            Content="{x:Static assets:UIText.Livelox_Wizard_backButton_Text}"
+                            MinWidth="80"
+                            HorizontalContentAlignment="Center"
+							IsVisible="{Binding ShowBackButton}"
+							IsEnabled="{Binding CanGoBack}"
+							Command="{Binding BackCommand}"/>
+					<Button Name="NextButton"
+						    Content="{x:Static assets:UIText.Livelox_Wizard_nextButton_Text}"
+						    MinWidth="80"
+						    HorizontalContentAlignment="Center"
+						    IsVisible="{Binding ShowNextButton}"
+						    IsEnabled="{Binding CanProceed}"
+						    Command="{Binding NextCommand}"/>
+					<Button Name="ContinueButton"
+							Content="{x:Static assets:UIText.Livelox_Wizard_continueButton_Text}"
+							MinWidth="80"
+							HorizontalContentAlignment="Center"
+							IsVisible="{Binding ShowContinueButton}"
+							IsEnabled="{Binding CanProceed}"
+							Command="{Binding ContinueCommand}" />
+					<Button Name="UpdateButton"
+							Content="{x:Static assets:UIText.Livelox_Wizard_updateButton_Text}"
+							IsDefault="True"
+							MinWidth="80"
+							HorizontalContentAlignment="Center"
+							IsVisible="{Binding ShowUpdateButton}"
+							IsEnabled="{Binding CanPublish}"
+							Command="{Binding UpdateEventCommand}" />
+					<!-- Button Name="PublishOtherButton"
+							Content="{x:Static assets:UIText.Livelox_Wizard_publishNewButton_Text}"
+							IsDefault="True"
+							MinWidth="80"
+							HorizontalContentAlignment="Center"
+							IsVisible="{Binding ShowPublishOtherButton}"
+							IsEnabled="{Binding CanPublish}"
+							Command="{Binding PublishCommand}" / -->
+					<Button Name="PublishButton"
+							Content="{x:Static assets:UIText.Livelox_Wizard_publishNewButton_Text}"
+							IsDefault="True"
+							MinWidth="80"
+							HorizontalContentAlignment="Center"
+							IsVisible="{Binding ShowPublishButton}"
+							IsEnabled="{Binding CanPublish}"
+							Command="{Binding PublishCommand}" />
+					<Button Name="OpenButton"
+							Content="{x:Static assets:UIText.Livelox_Wizard_openButton_Text}"
+							IsDefault="True"
+							MinWidth="80"
+							HorizontalContentAlignment="Center"
+							IsVisible="{Binding ShowOpenButton}"
+							IsEnabled="{Binding CanProceed}"
+							Command="{Binding OpenCommand}" />
+					<Button Name="CancelButton"
+							Content="{x:Static assets:UIText.Livelox_Wizard_cancelButton_Text}"
+							IsCancel="True"
+							MinWidth="80"
+							HorizontalContentAlignment="Center"
+							IsVisible="{Binding ShowCancelButton}"
+							Command="{Binding CancelCommand}" />
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<!-- Page host: all pages stacked, only the current one is visible.
+             Pages with InitialFocus focus their first control each time they are shown. -->
+		<Panel Margin="16">
+			<wiz:LiveloxTitlePage IsVisible="{Binding IsTitlePage}"/>
+			<wiz:LiveloxConsentPage IsVisible="{Binding IsConsentPage}" avutil:InitialFocus.IsEnabled="True"/>
+			<wiz:LiveloxCallPage IsVisible="{Binding IsCallPage}"/>
+			<wiz:LiveloxSettingsPage IsVisible="{Binding IsSettingsPage}" avutil:InitialFocus.IsEnabled="True"/>
+			<wiz:LiveloxPublishPage IsVisible="{Binding IsPublishPage}"/>
+			<wiz:LiveloxFinalPage IsVisible="{Binding IsFinalPage}"/>
+		</Panel>
+	</DockPanel>
+</Window>

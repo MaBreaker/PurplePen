@@ -2654,8 +2654,7 @@
     <value>移动、缩放和选择</value>
   </data>
   <data name="NewEventBitmapScale_bitmapScaleLabel_Text" xml:space="preserve">
-    <value>当使用一个图像文件是一个地图，你必须指定图像的分辨率和地图比例尺。图像的分辨率是指多少像素或点在图像中每英寸的纸地图；通常称为每英寸点数或“DPI”。地图的规模表明，纸质地图和现实世界之间的关系。
-</value>
+    <value>当使用一个图像文件是一个地图，你必须指定图像的分辨率和地图比例尺。图像的分辨率是指多少像素或点在图像中每英寸的纸地图；通常称为每英寸点数或“DPI”。地图的规模表明，纸质地图和现实世界之间的关系。</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>图片分辨率：</value>

@@ -2644,8 +2644,7 @@ Para corrigir esse problema, localize e instale as fontes listadas abaixo no pai
 
 A resolução da imagem indica quantos pixels ou pontos estão na imagem para cada polegada no mapa de papel; geralmente denominado pontos por polegada ou "dpi".
 
-A escala do mapa indica a relação entre o mapa de papel e o mundo real.
-</value>
+A escala do mapa indica a relação entre o mapa de papel e o mundo real.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Resolução da imagem:</value>

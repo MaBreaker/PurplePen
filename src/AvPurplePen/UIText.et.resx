@@ -2618,8 +2618,7 @@ Probleemi kõrvaldamiseks leia ja installeeri fondid Windowsi Control Panel kaud
   <data name="NewEventBitmapScale_bitmapScaleLabel_Text" xml:space="preserve">
     <value>Kasutades kaardina pildifaili, pead määrama pildi resolutsiooni ja kaardi mõõtkava. 
 Pildi resolutsioon näitab kui palju punkte on pildid ühe tolli kohta; tavaliselt tähistatakse seda väärtust kui "punkti tollile" (dots per inch) ehk "dpi".
-Kaardi mastaap näitab kui mitu korda on kaardil kujutatu väiksem reaalsest.
-</value>
+Kaardi mastaap näitab kui mitu korda on kaardil kujutatu väiksem reaalsest.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Pildi resolutsioon:</value>

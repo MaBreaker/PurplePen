@@ -117,25 +117,27 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Livelox_Publish_learnMoreLink_Text" xml:space="preserve">
+  <data name="Livelox_Title_learnMoreLink_Text" xml:space="preserve">
     <value>Learn more about Livelox</value>
   </data>
-  <data name="Livelox_Publish_informationLabel_Text" xml:space="preserve">
-    <value>Livelox is a web-based application for analysis of routes from orienteering races. Participants record their routes in real time using a mobile app, or upload them from their GPS watches afterwards. As an organizer of orienteering trainings or competitions, you can publish maps and courses to Livelox to let spectators follow the competitors in real time, and to let participants analyze their route choices post-race.</value>
+  <data name="Livelox_Title_informationLabel_Text" xml:space="preserve">
+    <value>Livelox is a web-based application for analysis of routes from orienteering races. Participants record their routes in real time using a mobile app, or upload them from their GPS watches afterwards.
+
+As an organizer of orienteering trainings or competitions, you can publish maps and courses to Livelox to let spectators follow the competitors in real time, and to let participants analyze their route choices post-race.</value>
   </data>
   <data name="Livelox_Publish_removeUserLink_Text" xml:space="preserve">
     <value>Remove user from Purple Pen</value>
   </data>
-  <data name="Livelox_Publish_userLabel_Text" xml:space="preserve">
+  <data name="Livelox_Settings_userLabel_Text" xml:space="preserve">
     <value>Livelox user to act as</value>
   </data>
-  <data name="Livelox_Publish_resolutionLabel_Text" xml:space="preserve">
+  <data name="Livelox_Settings_resolutionLabel_Text" xml:space="preserve">
     <value>Resolution (pixels per meter in the terrain):</value>
   </data>
-  <data name="Livelox_Publish_settingsGroupBox_Text" xml:space="preserve">
+  <data name="Livelox_Settings_settingsGroupBox_Text" xml:space="preserve">
     <value>Settings</value>
   </data>
-  <data name="Livelox_Publish_showSettingsCheckBox_Text" xml:space="preserve">
+  <data name="Livelox_Settings_showSettingsCheckBox_Text" xml:space="preserve">
     <value>Show settings</value>
   </data>
   <data name="Livelox_Publish_editEventLink_Text" xml:space="preserve">
@@ -147,19 +149,19 @@
   <data name="Livelox_Publish_existingEventGroupBox_Text" xml:space="preserve">
     <value>Map and courses have previously been published to the following Livelox event</value>
   </data>
-  <data name="Livelox_Publish_updateEventButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_updateButton_Text" xml:space="preserve">
     <value>Update the event</value>
   </data>
-  <data name="Livelox_Publish_publishToOtherEventButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_publishNewButton_Text" xml:space="preserve">
     <value>Publish new event</value>
   </data>
-  <data name="Livelox_Publish_publishButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_publishButton_Text" xml:space="preserve">
     <value>Publish</value>
   </data>
-  <data name="Livelox_Publish_cancelButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_cancelButton_Text" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="Livelox_Publish_title_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_title_Text" xml:space="preserve">
     <value>Publish to Livelox</value>
   </data>
   <data name="Livelox_Consent_rememberConsentCheckBox_Text" xml:space="preserve">
@@ -172,22 +174,43 @@ When clicking the Continue button below, you will be redirected to Livelox to gi
 
 If you just want to give permission for a single event, uncheck the "Remember my choice on this computer" checkbox below.</value>
   </data>
-  <data name="Livelox_Consent_okButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_continueButton_Text" xml:space="preserve">
     <value>Continue</value>
   </data>
   <data name="Livelox_Consent_title_Text" xml:space="preserve">
     <value>Give permission to interact with your Livelox account</value>
   </data>
-  <data name="Livelox_Consent_cancelButton_Text" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
-  <data name="Livelox_Consent_continueButton_Text" xml:space="preserve">
-    <value>Continue</value>
-  </data>
-  <data name="Livelox_Publish_openButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_openButton_Text" xml:space="preserve">
     <value>Open</value>
   </data>
-  <data name="Livelox_Publish_okButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_okButton_Text" xml:space="preserve">
     <value>OK</value>
+  </data>
+  <data name="Livelox_Title_labelTitle_Text" xml:space="preserve">
+    <value>Livelox</value>
+  </data>
+  <data name="Livelox_Consent_labelTitle_Text" xml:space="preserve">
+    <value>Consent</value>
+  </data>
+  <data name="Livelox_Call_labelTitle_Text" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Livelox_Settings_labelTitle_Text" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Livelox_Publish_labelTitle_Text" xml:space="preserve">
+    <value>Publish</value>
+  </data>
+  <data name="Livelox_Final_labelTitle_Text" xml:space="preserve">
+    <value>Show in Livelox</value>
+  </data>
+  <data name="Livelox_Wizard_nextButton_Text" xml:space="preserve">
+    <value>_Next &gt;</value>
+  </data>
+  <data name="Livelox_Wizard_backButton_Text" xml:space="preserve">
+    <value>&lt; _Back</value>
+  </data>
+  <data name="Livelox_Publish_informationLabel_Text" xml:space="preserve">
+    <value>Upload and publish event details in the Livelox service.</value>
   </data>
 </root>

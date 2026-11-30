@@ -1,0 +1,49 @@
+<!--
+    Livelox wizard page 3: Call, shown only with consent
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels.Livelox"
+		     xmlns:assets="using:AvPurplePen.Livelox"
+             xmlns:resx="using:AvPurplePen"
+			 xmlns:avutil="using:AvUtil"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="520" d:DesignHeight="360"
+             x:Class="AvPurplePen.Views.Livelox.LiveloxSettingsPage"
+             x:DataType="vm:LiveloxWizardViewModel">
+
+	<!-- The ViewModel requires constructor arguments; the wizard supplies the inherited DataContext.
+	<Design.DataContext>
+		<vm:LiveloxWizardViewModel/>
+	</Design.DataContext>
+	-->
+
+	<Grid ColumnDefinitions="*,Auto"
+		  RowDefinitions="Auto,Auto"
+		  ColumnSpacing="12"
+		  RowSpacing="12">
+		<TextBlock Grid.Row="0" Grid.Column="0"
+				   VerticalAlignment="Center"
+				   Text="{x:Static assets:UIText.Livelox_Settings_resolutionLabel_Text}" />
+		<TextBox Grid.Row="0" Grid.Column="1"
+				 Name="ResolutionTextBox"
+				 Text="{Binding Resolution}"
+				 MinWidth="80" />
+		<TextBlock Grid.Row="1" Grid.Column="0"
+				   VerticalAlignment="Center"
+				   Text="{x:Static assets:UIText.Livelox_Settings_userLabel_Text}" />
+		<ComboBox Grid.Row="1" Grid.Column="1"
+				  Name="UserComboBox"
+				  ItemsSource="{Binding AvailableUsers}"
+				  SelectedItem="{Binding SelectedUser}"
+				  MinWidth="200">
+			<ComboBox.ItemTemplate>
+				<DataTemplate>
+					<TextBlock Text="{Binding FullName}" />
+				</DataTemplate>
+			</ComboBox.ItemTemplate>
+		</ComboBox>
+	</Grid>
+</UserControl>

@@ -173,4 +173,7 @@ Vill du öppna aktivitetens administrationsöversiktssida i Livelox?</value>
   <data name="UnknownError" xml:space="preserve">
     <value>Ett okänt fel inträffade !</value>
   </data>
+  <data name="ConsentSucceeded" xml:space="preserve">
+    <value>Godkännandet lyckades, vänligen fortsätt till nästa steg.</value>
+  </data>
 </root>

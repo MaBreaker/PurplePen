@@ -5337,7 +5337,7 @@ namespace AvPurplePen {
                 return ResourceManager.GetString("MainFrame_openMenu_Text", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Open Other Symbols.xml....
         /// </summary>
@@ -7663,8 +7663,7 @@ namespace AvPurplePen {
         ///
         ///The resolution of the image indicates how may pixels or dots are in the image for each inch on the paper map; usually termed dots per inch or &quot;dpi&quot;.
         ///
-        ///The scale of the map indicates the relationship between the paper map and the real world.
-        ///.
+        ///The scale of the map indicates the relationship between the paper map and the real world..
         /// </summary>
         public static string NewEventBitmapScale_bitmapScaleLabel_Text {
             get {
@@ -7711,8 +7710,7 @@ namespace AvPurplePen {
         /// <summary>
         ///   Looks up a localized string similar to When using an PDF file as a map, you must specify the map scale. 
         ///
-        ///The scale of the map indicates the relationship between the paper map and the real world.
-        ///.
+        ///The scale of the map indicates the relationship between the paper map and the real world..
         /// </summary>
         public static string NewEventBitmapScale_pdfScaleLabel_Text {
             get {

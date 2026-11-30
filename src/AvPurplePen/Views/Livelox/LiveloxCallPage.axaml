@@ -1,0 +1,45 @@
+<!--
+    Livelox wizard page 3: Call, shown only with consent
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels.Livelox"
+		     xmlns:assets="using:AvPurplePen.Livelox"
+             xmlns:resx="using:AvPurplePen"
+			 xmlns:avutil="using:AvUtil"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="520" d:DesignHeight="360"
+             x:Class="AvPurplePen.Views.Livelox.LiveloxCallPage"
+             x:DataType="vm:LiveloxWizardViewModel">
+
+	<!-- The ViewModel requires constructor arguments; the wizard supplies the inherited DataContext.
+	<Design.DataContext>
+		<vm:LiveloxWizardViewModel/>
+	</Design.DataContext>
+	-->
+
+    <StackPanel Spacing="12">
+		<!-- Message / Indicator -->
+		<Border HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				CornerRadius="4"
+				Padding="15">
+			<StackPanel Spacing="15" VerticalAlignment="Center" HorizontalAlignment="Center">
+				<ProgressBar IsIndeterminate="{Binding ProgressLoading}"
+							 Height="4"
+							 Minimum="0"
+							 Maximum="1"
+							 Value="{Binding ProgressValue}"
+							 Foreground="{Binding ProgressColor}"
+							 ShowProgressText="{Binding ProgressError}"
+							 ProgressTextFormat="ERROR"/>
+				<TextBlock Text="{Binding ProgressMessage}"
+							TextAlignment="Center"
+							TextWrapping="Wrap"
+							Foreground="#666" />
+			</StackPanel>
+		</Border>
+    </StackPanel>
+</UserControl>

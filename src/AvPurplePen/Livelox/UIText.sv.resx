@@ -117,25 +117,27 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Livelox_Publish_learnMoreLink_Text" xml:space="preserve">
+  <data name="Livelox_Title_learnMoreLink_Text" xml:space="preserve">
     <value>Mer information om Livelox</value>
   </data>
-  <data name="Livelox_Publish_informationLabel_Text" xml:space="preserve">
-    <value>Livelox är en webbaserad applikation för analys av rutter från orienteringslopp. Deltagarna spelar in sina rutter i realtid med en mobilapp eller laddar upp dem från sina GPS-klockor efteråt. Som arrangör av orienteringsträningar eller tävlingar kan du publicera kartor och banor till Livelox för att låta åskådare följa tävlingarna i realtid och låta deltagarna analysera sina vägval efter tävlingen.</value>
+  <data name="Livelox_Title_informationLabel_Text" xml:space="preserve">
+    <value>Livelox är en webbaserad applikation för analys av rutter från orienteringslopp. Deltagarna spelar in sina rutter i realtid med en mobilapp eller laddar upp dem från sina GPS-klockor efteråt.
+
+Som arrangör av orienteringsträningar eller tävlingar kan du publicera kartor och banor till Livelox för att låta åskådare följa tävlingarna i realtid och låta deltagarna analysera sina vägval efter tävlingen.</value>
   </data>
   <data name="Livelox_Publish_removeUserLink_Text" xml:space="preserve">
     <value>Ta bort användare från Purple Pen</value>
   </data>
-  <data name="Livelox_Publish_userLabel_Text" xml:space="preserve">
+  <data name="Livelox_Settings_userLabel_Text" xml:space="preserve">
     <value>Livelox-användare att agera som</value>
   </data>
-  <data name="Livelox_Publish_resolutionLabel_Text" xml:space="preserve">
+  <data name="Livelox_Settings_resolutionLabel_Text" xml:space="preserve">
     <value>Upplösning (antal pixlar per meter i terrängen för kartbilden)</value>
   </data>
-  <data name="Livelox_Publish_settingsGroupBox_Text" xml:space="preserve">
+  <data name="Livelox_Settings_settingsGroupBox_Text" xml:space="preserve">
     <value>Inställningar</value>
   </data>
-  <data name="Livelox_Publish_showSettingsCheckBox_Text" xml:space="preserve">
+  <data name="Livelox_Settings_showSettingsCheckBox_Text" xml:space="preserve">
     <value>Visa inställningar</value>
   </data>
   <data name="Livelox_Publish_editEventLink_Text" xml:space="preserve">
@@ -147,19 +149,19 @@
   <data name="Livelox_Publish_existingEventGroupBox_Text" xml:space="preserve">
     <value>Karta och banor har tidigare publicerats till nedanstående Livelox-aktivitet</value>
   </data>
-  <data name="Livelox_Publish_updateEventButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_updateButton_Text" xml:space="preserve">
     <value>Uppdatera aktiviteten</value>
   </data>
-  <data name="Livelox_Publish_publishToOtherEventButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_publishNewButton_Text" xml:space="preserve">
     <value>Publicera ny aktivitet</value>
   </data>
-  <data name="Livelox_Publish_publishButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_publishButton_Text" xml:space="preserve">
     <value>Publicera</value>
   </data>
-  <data name="Livelox_Publish_cancelButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_cancelButton_Text" xml:space="preserve">
     <value>Avbryt</value>
   </data>
-  <data name="Livelox_Publish_title_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_title_Text" xml:space="preserve">
     <value>Publicera till Livelox</value>
   </data>
   <data name="Livelox_Consent_rememberConsentCheckBox_Text" xml:space="preserve">
@@ -172,19 +174,34 @@ När du klickar på Fortsätt-knappen nedan omdirigeras du till Livelox för att
 
 Om du bara vill ge tillstånd för denna tävling avmarkerar du kryssrutan "Kom ihåg mitt val på den här datorn" nedan.</value>
   </data>
-  <data name="Livelox_Consent_okButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_continueButton_Text" xml:space="preserve">
     <value>Fortsätt</value>
   </data>
   <data name="Livelox_Consent_title_Text" xml:space="preserve">
     <value>Ge tillåtelse att interagera med ditt Livelox-konto</value>
   </data>
-  <data name="Livelox_Consent_cancelButton_Text" xml:space="preserve">
-    <value>Avbryt</value>
-  </data>
-  <data name="Livelox_Consent_continueButton_Text" xml:space="preserve">
-    <value>Fortsätt</value>
-  </data>
-  <data name="Livelox_Publish_openButton_Text" xml:space="preserve">
+  <data name="Livelox_Wizard_openButton_Text" xml:space="preserve">
     <value>Öpna</value>
+  </data>
+  <data name="Livelox_Consent_labelTitle_Text" xml:space="preserve">
+    <value>Samtycke</value>
+  </data>
+  <data name="Livelox_Settings_labelTitle_Text" xml:space="preserve">
+    <value>Inställningar</value>
+  </data>
+  <data name="Livelox_Publish_labelTitle_Text" xml:space="preserve">
+    <value>Publicera</value>
+  </data>
+  <data name="Livelox_Final_labelTitle_Text" xml:space="preserve">
+    <value>Visa i Livelox</value>
+  </data>
+  <data name="Livelox_Wizard_nextButton_Text" xml:space="preserve">
+    <value>_Nästa &gt;</value>
+  </data>
+  <data name="Livelox_Wizard_backButton_Text" xml:space="preserve">
+    <value>&lt; _Bakåt</value>
+  </data>
+  <data name="Livelox_Publish_informationLabel_Text" xml:space="preserve">
+    <value>Uppdatera och publicera aktiviteten  till Livelox.</value>
   </data>
 </root>

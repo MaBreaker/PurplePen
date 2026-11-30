@@ -2680,8 +2680,7 @@ För att åtgärda problemet, leta upp och installera teckensnitten listade neda
 
 Upplösningen på bilden anger hur många pixlar eller punkter det är i bilden för varje (engelsk) tum på den utskrivna kartan; vanligtvis benämnd punkter per tum (dots per inch, dpi).
 
-Kartans skala anger förhållandet mellan (utskriven) karta och verkligheten.
-</value>
+Kartans skala anger förhållandet mellan (utskriven) karta och verkligheten.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Bildens upplösning:</value>

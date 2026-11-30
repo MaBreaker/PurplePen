@@ -2687,8 +2687,7 @@ Per risolvere questo problema, trova e installa i caratteri elencati di seguito 
 
 La risoluzione dell'immagine indica quanti pixel o punti sono presenti nell'immagine per ogni pollice sulla mappa cartacea; solitamente chiamato punti per pollice o "dpi".
 
-La scala della mappa indica il rapporto tra la mappa cartacea e il mondo reale.
-</value>
+La scala della mappa indica il rapporto tra la mappa cartacea e il mondo reale.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Risoluzione Immagine:</value>

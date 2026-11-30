@@ -61,7 +61,8 @@ if not defined SETUP_BASENAME (
     exit /b 1
 )
 
-set "SETUP_BASENAME=%SETUP_BASENAME%_355"
+set "VERSION_STRING=3.5.5.%VERSION_REV%"
+set "SETUP_BASENAME=purplepen-355%SETUP_BASENAME:~13%"
 
 echo Creating setup for version %VERSION_STRING% as %SETUP_BASENAME%.exe
 

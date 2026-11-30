@@ -88,6 +88,15 @@ namespace PurplePen.Livelox {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Approval succeeded, please continue to next step..
+        /// </summary>
+        public static string ConsentSucceeded {
+            get {
+                return ResourceManager.GetString("ConsentSucceeded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Authorizing....
         /// </summary>
         public static string CreatingTokens {

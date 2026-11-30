@@ -2838,8 +2838,7 @@ To fix this problem, find and install the fonts listed below with the Windows co
 
 The resolution of the image indicates how may pixels or dots are in the image for each inch on the paper map; usually termed dots per inch or "dpi".
 
-The scale of the map indicates the relationship between the paper map and the real world.
-</value>
+The scale of the map indicates the relationship between the paper map and the real world.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Image resolution:</value>
@@ -2865,8 +2864,7 @@ The scale of the map indicates the relationship between the paper map and the re
   <data name="NewEventBitmapScale_pdfScaleLabel_Text" xml:space="preserve">
     <value>When using an PDF file as a map, you must specify the map scale. 
 
-The scale of the map indicates the relationship between the paper map and the real world.
-</value>
+The scale of the map indicates the relationship between the paper map and the real world.</value>
   </data>
   <data name="NewEventDirectory_newEventDirectoryLabel_Text" xml:space="preserve">
     <value>What folder (directory) do you want to save your course event file in?</value>

@@ -2680,8 +2680,7 @@ Um das Problem zu lösen, suchen und installieren Sie die unten gelisteten Fonts
 
 Die Auflösung der Bildkarte gibt an, wie viele Bildpunkte (Pixel) des Rasters einem Zoll (inch) auf der Karte entsprechen; dies wird normalerweise "dots per inch" bzw. "dpi" genannt.
 
-Der Maßstab der Karte stellt das Verhältnis zwischen Papierkarte und der realen Welt dar.
-</value>
+Der Maßstab der Karte stellt das Verhältnis zwischen Papierkarte und der realen Welt dar.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Bildauflösung:</value>

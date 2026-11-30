@@ -2567,8 +2567,7 @@ Efter at klikke OK, prøv at finde en kopi af kortfilen på din computer.</value
 
 Opløsningen af billedet indikerer hvordan pixels og punkter er i billedet for hver tomme af papirkortet; sædvanligvis benævnt dots per inch eller "dpi".
 
-Skalaen af kortet indikerer forholdet mellem papirkortet og virkeligheden.
-</value>
+Skalaen af kortet indikerer forholdet mellem papirkortet og virkeligheden.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Billedopløsning:</value>

@@ -2703,8 +2703,7 @@ Bu sorunu gidermek için Windows denetim masası ile aşağıda listelenen yazı
 
 Görüntünün çözünürlüğü, kağıt haritasındaki her inç için görüntüde piksellerin veya noktaların nasıl olabileceğini gösterir; genellikle inç başına nokta veya "dpi" olarak adlandırılır.
 
-Haritanın ölçeği, kağıt harita ile gerçek dünya arasındaki ilişkiyi gösterir.
-</value>
+Haritanın ölçeği, kağıt harita ile gerçek dünya arasındaki ilişkiyi gösterir.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Resim çözünürlüğü:</value>

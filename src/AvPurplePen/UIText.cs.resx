@@ -2621,8 +2621,7 @@ Chcete-li tento problém vyřešit, vyhledejte a nainstalujte níže uvedené fo
   <data name="NewEventBitmapScale_bitmapScaleLabel_Text" xml:space="preserve">
     <value>Při použití souboru obrázku jako mapy musíte určit rozlišení obrázku a měřítko mapy. 
 
-Rozlišení obrázku udává, počet pixelů nebo bodů v obrázku pro každý palec na papírové mapě; obvykle nazývané body na palec nebo "dpi".
-</value>
+Rozlišení obrázku udává, počet pixelů nebo bodů v obrázku pro každý palec na papírové mapě; obvykle nazývané body na palec nebo "dpi".</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Rozlišení obázku:</value>

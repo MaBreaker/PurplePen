@@ -2661,8 +2661,7 @@ Pour résoudre ce problème, recherchez les polices listées ci-dessous et insta
   <data name="NewEventBitmapScale_bitmapScaleLabel_Text" xml:space="preserve">
     <value>Quand vous utilisez un fichier image comme carte de base, vous devez préciser la résolution de l'image et l'échelle de la carte. 
 La résolution de l'image précise combien l'image comporte de pixels ou de points pour représenter chaque pouce sur la carte papier ; on utilise habituellement la notion de points par pouce ou "ppp".
-L'échelle de la carte précise comment est représenté le monde réel sur la carte papier.
-</value>
+L'échelle de la carte précise comment est représenté le monde réel sur la carte papier.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Résolution de l'image :</value>

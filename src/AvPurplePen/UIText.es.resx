@@ -2563,8 +2563,7 @@ Para resolver el problema, busca e instala la relación de fuentes que abajo se 
 
 La resolución de la imagen indica la densidad de pixeles o puntos que hay por pulgada, en en ese mapa (PPP).
 
-La escala del mapa indica la relación que hay entre un representación en el papel y su correspondiente en el mundo real.
-</value>
+La escala del mapa indica la relación que hay entre un representación en el papel y su correspondiente en el mundo real.</value>
   </data>
   <data name="NewEventBitmapScale_resolutionLabel_Text" xml:space="preserve">
     <value>Resolución de la imagen:</value>

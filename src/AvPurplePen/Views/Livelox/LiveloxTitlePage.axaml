@@ -1,0 +1,48 @@
+<!--
+    Livelox wizard page 1: the title
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PurplePen.ViewModels.Livelox"
+		     xmlns:assets="using:AvPurplePen.Livelox"
+             xmlns:resx="using:AvPurplePen"
+			 xmlns:avutil="using:AvUtil"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="520" d:DesignHeight="360"
+             x:Class="AvPurplePen.Views.Livelox.LiveloxTitlePage"
+             x:DataType="vm:LiveloxWizardViewModel">
+
+	<!-- The ViewModel requires constructor arguments; the wizard supplies the inherited DataContext.
+	<Design.DataContext>
+		<vm:LiveloxWizardViewModel/>
+	</Design.DataContext>
+	-->
+
+    <StackPanel Spacing="12">
+		<!-- Livelox info section, always visible -->
+		<Panel>
+			<!-- Logo panel at top: draws the Livelox logo.
+				 The custom drawing is done in the code-behind Paint handler. -->
+			<Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,*" ColumnSpacing="20" RowSpacing="0">
+				<avutil:SkiaDrawingView Grid.Row="0" Grid.Column="0" x:Name="liveloxPanel"
+					Height="64"
+					Width="64"
+					Paint="LiveloxPanel_Paint" />
+				<TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Static assets:UIText.Livelox_Title_informationLabel_Text}"
+						TextWrapping="Wrap"
+						Foreground="#000" />
+				<HyperlinkButton Grid.Row="1" Grid.Column="1" x:Name="liveloxLink"
+                                 HorizontalAlignment="Center"
+                                 Padding="0"
+                                 Click="LiveloxLink_Click">
+					<TextBlock Text="{x:Static assets:UIText.Livelox_Title_learnMoreLink_Text}"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               TextDecorations="Underline"/>
+				</HyperlinkButton>
+			</Grid>
+		</Panel>
+    </StackPanel>
+</UserControl>
