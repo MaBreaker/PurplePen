@@ -1363,7 +1363,7 @@
     <value>Creëer XML uitwisselings bestand</value>
   </data>
   <data name="MainFrame_openImageDialog_Filter" xml:space="preserve">
-    <value>Afbeelding|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Afbeelding|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="MainFrame_saveGpxFileDialog_Filter" xml:space="preserve">
     <value>GPX file|*.gpx</value>

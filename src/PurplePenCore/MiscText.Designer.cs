@@ -385,15 +385,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The print job could not be sent to the printer..
-        /// </summary>
-        public static string CannotSendPrintJob {
-            get {
-                return ResourceManager.GetString("CannotSendPrintJob", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Cannot read image file &apos;{0}&apos;..
         /// </summary>
         public static string CannotReadImageFile {
@@ -426,6 +417,15 @@ namespace PurplePen {
         public static string CannotSaveFile {
             get {
                 return ResourceManager.GetString("CannotSaveFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The print job could not be sent to the printer..
+        /// </summary>
+        public static string CannotSendPrintJob {
+            get {
+                return ResourceManager.GetString("CannotSendPrintJob", resourceCulture);
             }
         }
         
@@ -1157,30 +1157,6 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The map file &quot;{0}&quot; could not be found.
-        ///
-        ///Most likely, the map file has been moved or deleted, or the Purple Pen file has been moved (possibly to a different computer). The map file must be present every time the Purple Pen event file is loaded. If you send a Purple Pen event file to another person, be sure that person has a copy of the map file also.
-        ///
-        ///After pressing OK, try to find a copy of the map file on your computer..
-        /// </summary>
-        public static string MissingMapFile {
-            get {
-                return ResourceManager.GetString("MissingMapFile", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Version {0} of Purple Pen is now available for download. (You are currently running version {1}.)
-        ///
-        ///Would you like to download and install the latest version?.
-        /// </summary>
-        public static string NewerVersionAvailable {
-            get {
-                return ResourceManager.GetString("NewerVersionAvailable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Language code to import:.
         /// </summary>
         public static string MergeSymbolsLanguagePrompt {
@@ -1199,11 +1175,35 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You must first use an external Symbols.xml file by using the "Copy Symbols.xml" or "Open Other Symbols.xml" command..
+        ///   Looks up a localized string similar to The map file &quot;{0}&quot; could not be found.
+        ///
+        ///Most likely, the map file has been moved or deleted, or the Purple Pen file has been moved (possibly to a different computer). The map file must be present every time the Purple Pen event file is loaded. If you send a Purple Pen event file to another person, be sure that person has a copy of the map file also.
+        ///
+        ///After pressing OK, try to find a copy of the map file on your computer..
+        /// </summary>
+        public static string MissingMapFile {
+            get {
+                return ResourceManager.GetString("MissingMapFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You must first use an external Symbols.xml file by using the &quot;Copy Symbols.xml&quot; or &quot;Open Other Symbols.xml&quot; command..
         /// </summary>
         public static string MustUseExternalSymbolsXml {
             get {
                 return ResourceManager.GetString("MustUseExternalSymbolsXml", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version {0} of Purple Pen is now available for download. (You are currently running version {1}.)
+        ///
+        ///Would you like to download and install the latest version?.
+        /// </summary>
+        public static string NewerVersionAvailable {
+            get {
+                return ResourceManager.GetString("NewerVersionAvailable", resourceCulture);
             }
         }
         
@@ -1262,7 +1262,7 @@ namespace PurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Image file|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff.
+        ///   Looks up a localized string similar to Image file|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg.
         /// </summary>
         public static string OpenImageDialog_Filter {
             get {
@@ -1476,16 +1476,7 @@ namespace PurplePen {
                 return ResourceManager.GetString("SaveXmlFileDialog_Filter", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to XML files|*.xml|All files|*.*.
-        /// </summary>
-        public static string SymbolsXmlFileFilter {
-            get {
-                return ResourceManager.GetString("SymbolsXmlFileFilter", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Create XML Interchange File.
         /// </summary>
@@ -1537,6 +1528,15 @@ namespace PurplePen {
         public static string Start_Short {
             get {
                 return ResourceManager.GetString("Start_Short", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to XML files|*.xml|All files|*.*.
+        /// </summary>
+        public static string SymbolsXmlFileFilter {
+            get {
+                return ResourceManager.GetString("SymbolsXmlFileFilter", resourceCulture);
             }
         }
         

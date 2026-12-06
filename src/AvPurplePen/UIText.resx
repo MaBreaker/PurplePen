@@ -2326,7 +2326,7 @@
     <value>Create XML Interchange File</value>
   </data>
   <data name="MainFrame_openImageDialog_Filter" xml:space="preserve">
-    <value>Image file|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Image file|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="MainFrame_saveGpxFileDialog_Filter" xml:space="preserve">
     <value>GPX file|*.gpx</value>

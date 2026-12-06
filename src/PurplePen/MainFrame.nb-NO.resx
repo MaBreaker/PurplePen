@@ -718,7 +718,7 @@
     <value>Lag en XML-fil for eksport</value>
   </data>
   <data name="openImageDialog.Filter" xml:space="preserve">
-    <value>Bilde fil|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Bilde fil|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="saveGpxFileDialog.Filter" xml:space="preserve">
     <value>GPX fil|*.gpx</value>
@@ -732,10 +732,10 @@
   <data name="addSpecialItemMenu.Text" xml:space="preserve">
     <value>Legg til spesielt &amp;symbol</value>
   </data>
-  <data name="gpsMenu.Text" xml:space="preserve">
-    <value>&amp;GPS</value>
-  </data>
   <data name="ncross.Text" xml:space="preserve">
     <value>Legg til spesielt symbol</value>
+  </data>
+  <data name="gpsMenu.Text" xml:space="preserve">
+    <value>&amp;GPS</value>
   </data>
 </root>

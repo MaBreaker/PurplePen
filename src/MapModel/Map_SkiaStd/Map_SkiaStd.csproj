@@ -8,6 +8,7 @@
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.HarfBuzz" />
 	<!-- JU: Replace vulnerable ImageSharp with SkiaSharp -->
+    <PackageReference Include="Svg.Skia" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Graphics2D\Graphics2D.csproj" />

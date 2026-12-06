@@ -2174,7 +2174,7 @@
     <value>Vie XML-tiedostoon</value>
   </data>
   <data name="MainFrame_openImageDialog_Filter" xml:space="preserve">
-    <value>Kuvatiedosto|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Kuvatiedosto|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="MainFrame_saveGpxFileDialog_Filter" xml:space="preserve">
     <value>GPX-tiedosto|*.gpx</value>

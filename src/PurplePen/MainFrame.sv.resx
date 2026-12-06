@@ -180,6 +180,9 @@
   <data name="createKMLFileMenu.Text" xml:space="preserve">
     <value>Skapa &amp;KML-fil...</value>
   </data>
+  <data name="publishToLiveloxMenu.Text" xml:space="preserve">
+    <value>Publicera till &amp;Livelox...</value>
+  </data>
   <data name="printDescriptionsMenu.Text" xml:space="preserve">
     <value>&amp;Skriv ut kontrollbeskrivningar...</value>
   </data>
@@ -718,7 +721,7 @@
     <value>Skapa en XML-fil för export</value>
   </data>
   <data name="openImageDialog.Filter" xml:space="preserve">
-    <value>Bildfil|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Bildfil|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="saveGpxFileDialog.Filter" xml:space="preserve">
     <value>GPX-fil|*.gpx</value>
@@ -729,16 +732,13 @@
   <data name="$this.Text" xml:space="preserve">
     <value>Purple Pen</value>
   </data>
-  <data name="publishToLiveloxMenu.Text" xml:space="preserve">
-    <value>Publicera till &amp;Livelox...</value>
-  </data>
   <data name="addSpecialItemMenu.Text" xml:space="preserve">
     <value>Lägg till speciellt &amp;föremål</value>
   </data>
-  <data name="gpsMenu.Text" xml:space="preserve">
-    <value>&amp;GPS</value>
-  </data>
   <data name="ncross.Text" xml:space="preserve">
     <value>Lägg till specialsymbol</value>
+  </data>
+  <data name="gpsMenu.Text" xml:space="preserve">
+    <value>&amp;GPS</value>
   </data>
 </root>

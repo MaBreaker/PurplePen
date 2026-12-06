@@ -617,7 +617,7 @@ Presione Aceptar, e intente encontrar una copia del mapa en su ordenador.</value
     <value>Crear archivo XML de intercambio</value>
   </data>
   <data name="OpenImageDialog_Filter" xml:space="preserve">
-    <value>Archivo de imagen|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Archivo de imagen|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="FinishButtonText" xml:space="preserve">
     <value>&amp;Meta</value>

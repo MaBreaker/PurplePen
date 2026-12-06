@@ -578,7 +578,7 @@ OKを押し、コンピュータ上で地図ファイルのコピーを探して
     <value>データ交換ファイル(IOF XML)を作成</value>
   </data>
   <data name="OpenImageDialog_Filter" xml:space="preserve">
-    <value>画像ファイル|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>画像ファイル|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="FinishButtonText" xml:space="preserve">
     <value>フィニッシュ(&amp;F)</value>

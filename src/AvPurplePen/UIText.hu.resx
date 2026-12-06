@@ -2108,7 +2108,7 @@
     <value>XML fájl létrehozása</value>
   </data>
   <data name="MainFrame_openImageDialog_Filter" xml:space="preserve">
-    <value>Kép fájl|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Kép fájl|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="MainFrame_saveGpxFileDialog_Filter" xml:space="preserve">
     <value>GPX fájl|*.gpx</value>

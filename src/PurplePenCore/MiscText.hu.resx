@@ -620,7 +620,7 @@ A Rendben lenyomása után próbálja megkeresni a térkép fájlt a számítóg
     <value>XML fájl létrehozása</value>
   </data>
   <data name="OpenImageDialog_Filter" xml:space="preserve">
-    <value>Kép fájl|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Kép fájl|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="FinishButtonText" xml:space="preserve">
     <value>Be&amp;fejezés</value>

@@ -706,7 +706,7 @@
     <value>Tee rajakirjelduse XML fail</value>
   </data>
   <data name="openImageDialog.Filter" xml:space="preserve">
-    <value>Graafika fail|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Graafika fail|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="saveGpxFileDialog.Filter" xml:space="preserve">
     <value>GPX fail|*.gpx</value>
@@ -720,10 +720,10 @@
   <data name="addSpecialItemMenu.Text" xml:space="preserve">
     <value>Lisa eri&amp;sümbol</value>
   </data>
-  <data name="gpsMenu.Text" xml:space="preserve">
-    <value>&amp;GPS</value>
-  </data>
   <data name="ncross.Text" xml:space="preserve">
     <value>Lisa erisümbol</value>
+  </data>
+  <data name="gpsMenu.Text" xml:space="preserve">
+    <value>&amp;GPS</value>
   </data>
 </root>

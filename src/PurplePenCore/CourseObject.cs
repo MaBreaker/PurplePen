@@ -63,6 +63,7 @@ namespace PurplePen
         public Id<Special> specialId;                                // Id of special (water/dangerous/etc)
         public float courseObjRatio;                   // scale to display in (1.0 is normal scale).
         public CourseAppearance appearance;       // customize course appearance
+        public bool showHandles { get; set; } = true;
 
         static object highlightBrushKey = new object();             // brush used to draw highlights.
 
@@ -208,7 +209,12 @@ namespace PurplePen
 
             Highlight(g, xformWorldToPixel, highlightBrushKey, false);
 
-            // Draw any handles we have.
+            if (showHandles)
+                DrawHandles(g, xformWorldToPixel, layoutScale);
+        }
+
+        private void DrawHandles(IGraphicsTarget g, Matrix xformWorldToPixel, double layoutScale)
+        {
             PointF[] handles = GetHandles();
             if (handles != null) {
                 foreach (PointF handleLocation in handles)
@@ -221,11 +227,12 @@ namespace PurplePen
         {
             Highlight(g, xformWorldToPixel, eraseBrush, true);
 
-            // Erase any handles we have.
-            PointF[] handles = GetHandles();
-            if (handles != null) {
-                foreach (PointF handleLocation in handles)
-                    EraseHandle(handleLocation, g, xformWorldToPixel, eraseBrush, layoutScale);
+            if (showHandles) {
+                PointF[] handles = GetHandles();
+                if (handles != null) {
+                    foreach (PointF handleLocation in handles)
+                        EraseHandle(handleLocation, g, xformWorldToPixel, eraseBrush, layoutScale);
+                }
             }
         }
 
@@ -817,13 +824,15 @@ namespace PurplePen
 
         public override PointF[] GetHandles()
         {
+            RectangleF highlightBounds = GetHighlightBounds();
+
             // Handles on sides and corners. Handle 0 is at bottom-left (which corresponds to rect.Left,rect.Top, since rect is inverted). Goes counter-clockwise
             // from there.
-            float middleWidth = (rect.Left + rect.Right) / 2;
-            float middleHeight = (rect.Top + rect.Bottom) / 2;
-            PointF[] handles = { new PointF(rect.Left, rect.Top), new PointF(middleWidth, rect.Top), new PointF(rect.Right, rect.Top),
-                                            new PointF(rect.Left, middleHeight), new PointF(rect.Right, middleHeight),
-                                            new PointF(rect.Left, rect.Bottom), new PointF(middleWidth, rect.Bottom), new PointF(rect.Right, rect.Bottom)};
+            float middleWidth = (highlightBounds.Left + highlightBounds.Right) / 2;
+            float middleHeight = (highlightBounds.Top + highlightBounds.Bottom) / 2;
+            PointF[] handles = { new PointF(highlightBounds.Left, highlightBounds.Top), new PointF(middleWidth, highlightBounds.Top), new PointF(highlightBounds.Right, highlightBounds.Top),
+                                            new PointF(highlightBounds.Left, middleHeight), new PointF(highlightBounds.Right, middleHeight),
+                                            new PointF(highlightBounds.Left, highlightBounds.Bottom), new PointF(middleWidth, highlightBounds.Bottom), new PointF(highlightBounds.Right, highlightBounds.Bottom)};
             return handles;
         }
 
@@ -1294,7 +1303,7 @@ namespace PurplePen
                 SizeF textSize = metrics.GetTextSize(text);
                 Size expandedSize = new Size((int)Math.Ceiling(textSize.Width) + 4, (int)Math.Ceiling(textSize.Height) + 4);
                 g.FillRectangle(brush, new RectangleF(topLeftPixel[0].X - 2, topLeftPixel[0].Y - 2, expandedSize.Width, expandedSize.Height));
-                g.DrawText(text, fontKey, brush, /* JU: topLeftPixel[0] */ new PointF(0, 0));
+                //g.DrawText(text, fontKey, brush, /* JU: topLeftPixel[0] */ new PointF(0, 0));
             }
             else {
                 g.PushAntiAliasing(true);
@@ -2985,8 +2994,14 @@ namespace PurplePen
 
         private RectangleF rectBounding;
         public readonly float fontDigitHeight; // -1 for automatic.
+        private readonly float boundingRectOrientation;
 
         private object penKey = new object();
+
+        private RectangleF RotatedBoundingRect
+        {
+            get { return rectBounding; }
+        }
 
         public BasicTextCourseObj(Id<Special> specialId, string text, RectangleF rectBounding, string fontName, TextEffects textEffects, SpecialColor color, float fontDigitHeight /* JU: Rotated, Multiline */ , float rotation, bool multiline)
             : base(Id<ControlPoint>.None, Id<CourseControl>.None, specialId, text, new PointF(rectBounding.Left, rectBounding.Bottom), fontName, textEffects, color, /* JU: Do not calculate EM height here, but do it after adjustments below */ 0.0F, 0.0F /* JU: Rotated, Multiline */, rotation, multiline)
@@ -2997,6 +3012,7 @@ namespace PurplePen
             }
 
             this.fontDigitHeight = fontDigitHeight;
+            this.boundingRectOrientation = rotation;
             this.rectBounding = AdjustBoundingRect(rectBounding);
 
             //JU: Calculate text size for original bounding box size before rotation
@@ -3051,171 +3067,27 @@ namespace PurplePen
         //JU: Calculate TopLeft corner and Size for rotated content rectangle
         private RectangleF RotatedContentRect(RectangleF newRect, float rotation)
         {
-            RectangleF textRect = newRect;
-            //Trace.WriteLine(string.Format("Base TopLeft is {0,6:F2}X, {1,6:F2}Y", base.topLeft.X, base.topLeft.Y));
+            if (rotation == 0)
+                return newRect;
 
-            if (rotation > 0.0F) {
-                
-                //JU: TODO Replace this complex sin+cos logic with simpler atan2 based calculations
-                
-                //     Xa   Xb  
-                //   TL---E---TR
-                // Y |  /   \  |
-                // a | /     \ |
-                //   H-alpha   F
-                // Y | \     / |
-                // b |  \   /  |
-                //   BL---G---BR
-
-                //  +10  BL---- 
-                //       |
-                //   0 - | - -
-                //       |
-                //  -10  TL----
-
-                // Sin 0,  180 = 0
-                // Cos 90, 270 = 0
-
-                float rectSin = (float)Math.Abs(Math.Sin(rotation * Math.PI / 180));
-                float rectCos = (float)Math.Abs(Math.Cos(rotation * Math.PI / 180));
-
-                float partXa = rectCos * size.Width;
-                float partXb = rectSin * size.Height;
-                float sideX = partXa + partXb;
-                float scaleX = newRect.Width / sideX;
-
-                float partYa = rectSin * size.Width;
-                float partYb = rectCos * size.Height;
-                float sideY = partYa + partYb;
-                float scaleY = newRect.Height / sideY;
-                
-                float scale = Math.Min(scaleX, scaleY);
-
-                //SizeF newInnerSize = new SizeF(partXa * scale / rectSin, partYa * scale / rectCos);
-                SizeF newSize = new SizeF(size.Width * scale, size.Height * scale);
-                //Trace.WriteLine(string.Format("Size is {0,6:F2}W, {1,6:F2}H", newSize.Width, newSize.Height));
-
-                PointF topLeft = newRect.TopLeft();
-
-                // Flip rectangle H and W when needed
-                if (rotation < 90.0F) {
-                    // 45deg, 20x20, tl 0,-10
-                    topLeft.X = newRect.Left;
-                    // Trace.WriteLine(string.Format("< 90  X is {0,6:F2} Rect L", newRect.Left));
-                    if (rotation < 45.0F) {
-                        topLeft.Y = newRect.Bottom - partYa * scale; // Inverted Y;
-                        // Trace.WriteLine(string.Format("< 45  Y is {0,6:F2} Rect B - {1,6:F2} partYa * {2,6:F2} scale", newRect.Bottom, partYa, scale));
-                    }
-                    else {
-                        topLeft.Y = newRect.Top + partYb * scale; // Inverted Y;
-                        // Trace.WriteLine(string.Format("< 90  Y is {0,6:F2} Rect T + {1,6:F2} partYb * {2,6:F2} scale", newRect.Top, partYb, scale));
-                    }
-                }
-                else if (rotation < 180.0F) {
-                    // 135eg, 20x20, tl -10,-20
-                    if (rotation < 135.0F) {
-                        topLeft.X = newRect.Left + partXa * scale;
-                        // Trace.WriteLine(string.Format("< 135 X is {0,6:F2} Rect L + {1,6:F2} partXa * {2,6:F2} scale", newRect.Left, partXa, scale));
-                    }
-                    else {
-                        topLeft.X = newRect.Right - partXb * scale;
-                        // Trace.WriteLine(string.Format("< 180 X is {0,6:F2} Rect R - {1,6:F2} partXb * {2,6:F2} scale", newRect.Right, partXb, scale));
-                    }
-                    topLeft.Y = newRect.Top; // Inverted Y;
-                    // Trace.WriteLine(string.Format("< 180 Y is {0,6:F1} Rect T", newRect.Top));
-                }
-                else if (rotation < 270.0F) {
-                    // 225eg, 20x20, tl 20,-10
-                    topLeft.X = newRect.Right; // newRect.Left + newRect.Width;
-                    //Trace.WriteLine(string.Format("< 270 X is {0,6:F2} Rect R", newRect.Right));
-                    if (rotation < 225.0F) {
-                        topLeft.Y = newRect.Top + partYa * scale; // Inverted Y;
-                        // Trace.WriteLine(string.Format("< 225 Y is {0,6:F2} Rect B + {1,6:F2} partYa * {2,6:F2} scale", newRect.Bottom, partYa, scale));
-                    }
-                    else {
-                        topLeft.Y = newRect.Bottom - partYb * scale; // Inverted Y;
-                        // Trace.WriteLine(string.Format("< 270 Y is {0,6:F2} Rect B - {1,6:F2} partYb * {2,6:F2} scale", newRect.Bottom, partYb, scale));
-                    }
-                }
-                else if (rotation < 360.0F) {
-                    // Default
-                    // 315eg, 20x20, tl 10,0
-                    if (rotation < 315.0F) {
-                        topLeft.X = newRect.Right - partXa * scale;
-                        // Trace.WriteLine(string.Format("< 315 X is {0,6:F2} Rect R - {1,6:F2} partXa * {2,6:F2} scale", newRect.Right, partXa, scale));
-                    }
-                    else {
-                        topLeft.X = newRect.Left + partXb * scale;
-                        // Trace.WriteLine(string.Format("< 360 X is {0,6:F2} Rect L + {1,6:F2} partXb * {2,6:F2} scale", newRect.Left, partXb, scale));
-                    }
-                    topLeft.Y = newRect.Bottom; // Inverted Y;
-                    // Trace.WriteLine(string.Format("< 360 Y is {0,6:F1} Rect B", newRect.Bottom));
-                }
-                else {
-                    // The same as 0.0
-                }
-                // Trace.WriteLine(string.Format("Calc TopLeft is {0,6:F2}X, {1,6:F2}Y", topLeft.X, topLeft.Y));
-                textRect = new RectangleF(new PointF(topLeft.X, topLeft.Y - newSize.Height), newSize);
-            }
-            return textRect;
-        }
-
-        //JU: Calculate maximum size for rotated content rectangle
-        private SizeF MaximumContentSize(RectangleF boundingRect, SizeF contentSize, float rotation)
-        {
-            SizeF newSize = contentSize;
-
-            if (rotation > 0.0F) {
-
-                // Rotate content rect
-                RectangleF tmpRect = new RectangleF(new PointF(0.0F, 0.0F), contentSize);
-                tmpRect = Geometry.BoundsOfRotatedRectangle(tmpRect, tmpRect.BottomLeft(), rotation);
-                
-                // Get scale (should be 1)
-                float scaleX = boundingRect.Width / tmpRect.Width;
-                float scaleY = boundingRect.Height / tmpRect.Height;
-                float scale = Math.Min(scaleX, scaleY);
-
-                // Calculate difference between boundary and content
-                float diffX = (boundingRect.Width - tmpRect.Width) * scale;
-                float diffY = (boundingRect.Height - tmpRect.Height) * scale;
-
-                // Flip rectangle H and W where needed
-                if ((rotation > 45.0F && rotation < 135.0F) || (rotation > 225.0F && rotation < 315.0F)) {
-                    // Flip where needed
-                    float tmpX = diffX;
-                    diffX = diffY;
-                    diffY = tmpX;
-                }
-
-                // Scale content size + difference (free space)
-                newSize = new SizeF(contentSize.Width * scale + diffX, contentSize.Height * scale + diffY);
-
-                Trace.WriteLine(string.Format("MaximumContentSize: Size is {0,6:F2}W, {1,6:F2}H", newSize.Width, newSize.Height));
-            }
-            return newSize;
+            float sin = (float)Math.Abs(Math.Sin(rotation * Math.PI / 180));
+            float cos = (float)Math.Abs(Math.Cos(rotation * Math.PI / 180));
+            float scale = Math.Min(newRect.Width / (cos * size.Width + sin * size.Height),
+                                   newRect.Height / (sin * size.Width + cos * size.Height));
+            
+            SizeF newSize = new SizeF(size.Width * scale, size.Height * scale);
+            RectangleF rotatedRect = Geometry.BoundsOfRotatedRectangle(new RectangleF(0, -newSize.Height, newSize.Width, newSize.Height), new PointF(), rotation);
+            PointF topLeft = new PointF(newRect.Left - rotatedRect.Left, newRect.Top - rotatedRect.Top);
+            
+            return new RectangleF(topLeft.X, topLeft.Y - newSize.Height, newSize.Width, newSize.Height);
         }
 
         //JU: Reverse bounding rect size and position for rotated autosize texts
         public RectangleF ReverseBoundingRect(RectangleF boundingRect)
         {
-            RectangleF newRect = RotatedContentRect(boundingRect, orientation); // This works
+            RectangleF newRect = RotatedContentRect(boundingRect, orientation);
 
-            // Automatic sizing of text -- calculate reverse rectangle size
-            if (fontDigitHeight < 0) {
-                //JU: Impossible to get working with other than 0 & 90deg angles because
-                //    location coordinates are stored that way in xml config text "special-object" and
-                //    used in import fucntions.
-                //    Like size is 0 deg text rect, there is no separate "bounding rect" coordinates
-                //    stored into the config, and hence coordinates are always just the bounding of
-                //    rotated text rect NOT full hilight area with "free space" around texts.
-
-                // Calculate content size diff X and Y (free space) against bounding rect
-                /*
-                SizeF newSize = MaximumContentSize(boundingRect, newRect.Size, orientation); // Not work
-                newRect = new RectangleF(new PointF(newRect.Left, newRect.Bottom - newSize.Height), newSize);
-                */
-            }
+            //TODO: Automatic sizing of text - calculate reverse rectangle size -> impossible
 
             return newRect;
         }
@@ -3258,14 +3130,14 @@ namespace PurplePen
 
         public override PointF[] GetHandles()
         {
-            // Handles on sides and corners. Handle 0 is at bottom-left (which corresponds to rectBounding.Left,rectBounding.Top, since rectBounding is inverted). Goes counter-clockwise
-            // from there.
-            float middleWidth = (rectBounding.Left + rectBounding.Right) / 2;
-            float middleHeight = (rectBounding.Top + rectBounding.Bottom) / 2;
-            PointF[] handles = { new PointF(rectBounding.Left, rectBounding.Top), new PointF(middleWidth, rectBounding.Top), new PointF(rectBounding.Right, rectBounding.Top),
-                                             new PointF(rectBounding.Left, middleHeight), new PointF(rectBounding.Right, middleHeight),
-                                             new PointF(rectBounding.Left, rectBounding.Bottom), new PointF(middleWidth, rectBounding.Bottom), new PointF(rectBounding.Right, rectBounding.Bottom)};
-            return handles;
+            RectangleF bounds = RotatedBoundingRect;
+            float middleWidth = (bounds.Left + bounds.Right) / 2;
+            float middleHeight = (bounds.Top + bounds.Bottom) / 2;
+            return new PointF[] {
+                new PointF(bounds.Left, bounds.Top), new PointF(middleWidth, bounds.Top), new PointF(bounds.Right, bounds.Top),
+                new PointF(bounds.Left, middleHeight), new PointF(bounds.Right, middleHeight),
+                new PointF(bounds.Left, bounds.Bottom), new PointF(middleWidth, bounds.Bottom), new PointF(bounds.Right, bounds.Bottom)
+            };
         }
 
         public override MousePointerShape GetHandleCursor(PointF handlePoint)
@@ -3286,25 +3158,32 @@ namespace PurplePen
             }
         }
 
+        protected static void DrawBorderedRectangle(IGraphicsTarget g, Matrix xformWorldToPixel, RectangleF rectToDraw, object brush, bool erasing)
+        {
+            RectangleF xformedRect = Geometry.TransformRectangle(xformWorldToPixel, rectToDraw);
+
+            // Draw the boundary.
+            object penKey = new object();
+            g.CreatePen(penKey, brush, 2, LineCapMode.Round, LineJoinMode.Round, 5);
+            g.DrawRectangle(penKey, new RectangleF(xformedRect.Left, xformedRect.Top, xformedRect.Width, xformedRect.Height));
+        }
+
         public override void Highlight(IGraphicsTarget g, Matrix xformWorldToPixel, object brush, bool erasing)
         {
             // Draw the text.
             base.Highlight(g, xformWorldToPixel, brush, erasing);
 
-            PointF[] corners = { new PointF(rectBounding.Left, rectBounding.Bottom), new PointF(rectBounding.Right, rectBounding.Top) };
-            xformWorldToPixel.TransformPoints(corners);
-
             // Draw an outline.
-            if (! g.HasPen(penKey)) {
-                g.CreatePen(penKey, brush, 1, LineCapMode.Flat, LineJoinMode.Miter, 10);
+            if (showHandles)
+            {
+                DrawBorderedRectangle(g, xformWorldToPixel, rectBounding, brush, erasing);
             }
-            g.DrawRectangle(penKey, new RectangleF(corners[0].X, corners[0].Y, corners[1].X - corners[0].X, corners[1].Y - corners[0].Y));
         }
 
         // Get the bounds of the highlight
         public override RectangleF GetHighlightBounds()
         {
-            return RectangleF.Union(base.GetHighlightBounds(), rectBounding);
+            return RectangleF.Union(base.GetHighlightBounds(), RotatedBoundingRect);
         }
 
         public override void Offset(float dx, float dy)
@@ -3374,34 +3253,13 @@ namespace PurplePen
             base.EmHeight = CalculateEmHeight(text, SafeFontName, textEffects, fontDigitHeight, textRect.Size);
 
             //JU: TODO Dragging HighLight - Relocate topleft properly while dragging
-            /*
-                        //JU: TopLeft for rotated text
-                        if (orientation > 0.0F) {
-
-                            // This works fine, but has "anomalies" with autosize texts
-                            float deltaX = (dragRight ? (newRect.Right - this.rectBounding.Right) : (newRect.Left - this.rectBounding.Left));
-                            float deltaY = (dragTop ? (newRect.Top - this.rectBounding.Top) : (newRect.Bottom - this.rectBounding.Bottom)); //JU: Inverted Y axis
-
-                            //float deltaX = (newRect.Left - this.rectBounding.Left);
-                            //float deltaY = (newRect.Bottom - this.rectBounding.Bottom);
-
-                            base.topLeft = new PointF(topLeft.X + deltaX, topLeft.Y + deltaY);
-                        }
-                        else  {
-                            // This works fine, but has anomalies with autosize texts
-                            //float pointX = (dragRight ? newRect.Right - size.Width : newRect.Left);
-                            //float pointY = (dragTop ? newRect.Top + size.Height : newRect.Bottom); //JU: Inverted Y-axis
-                            //base.topLeft = new PointF(pointX, pointY);
-
-                            base.topLeft = newRect.BottomLeft(); //JU: Inverted Y-axis
-                        }
-            */
+            //    There are some "anomalies" with autosize texts
         }
 
         public override string ToString()
         {
             //JU: InvariantCulture for decimal formating
-            return base.ToString() + string.Format(CultureInfo.InvariantCulture, "  rect:({0:0.##},{1:0.##})-({2:0.##},{3:0.##})", rectBounding.Left, rectBounding.Bottom, rectBounding.Right, rectBounding.Top);
+            return base.ToString() + string.Format(CultureInfo.InvariantCulture, "  rect:({0:0.##},{1:0.##})-({2:0.##},{3:0.##})  orientation:{4:0.##}", rectBounding.Left, rectBounding.Bottom, rectBounding.Right, rectBounding.Top, orientation);
         }
     }
 
@@ -3600,13 +3458,108 @@ namespace PurplePen
         public readonly string imageName;
         public readonly IGraphicsBitmap imageBitmap;
         private ImageLoader imageLoader;
+        
+        public float orientation;                   // orientation in degrees
 
-        public ImageCourseObj(Id<Special> specialId, float courseObjRatio, CourseAppearance appearance, PointF[] locations, string imageName, IGraphicsBitmap imageBitmap)
+        public ImageCourseObj(Id<Special> specialId, float courseObjRatio, CourseAppearance appearance, PointF[] locations, string imageName, IGraphicsBitmap imageBitmap, float orientation = 0)
             : base(Id<ControlPoint>.None, Id<CourseControl>.None, specialId, courseObjRatio, appearance, Geometry.RectFromPoints(locations[0].X, locations[0].Y, locations[1].X, locations[1].Y))
         {
             this.imageName = imageName;
             this.imageBitmap = imageBitmap;
             this.imageLoader = new ImageLoader(imageName, imageBitmap);
+            this.orientation = orientation;
+        }
+
+        private PointF RotationPoint
+        {
+            get { return rect.BottomLeft(); }
+        }
+
+        private PointF RotatedCenter
+        {
+            get {
+                Matrix rotation = new Matrix();
+                rotation.RotateAt(orientation, RotationPoint);
+                return Geometry.TransformPoint(Geometry.RectCenter(rect), rotation);
+            }
+        }
+
+        public override RectangleF GetHighlightBounds()
+        {
+            return Geometry.BoundsOfRotatedRectangle(rect, RotationPoint, orientation);
+        }
+        
+        protected static new void DrawBorderedRectangle(IGraphicsTarget g, Matrix xformWorldToPixel, RectangleF rectToDraw, object brush, bool erasing)
+        {
+            RectangleF xformedRect = Geometry.TransformRectangle(xformWorldToPixel, rectToDraw);
+
+            // Draw the boundary.
+            object penKey = new object();
+            g.CreatePen(penKey, brush, 2, LineCapMode.Round, LineJoinMode.Round, 5);
+            g.DrawRectangle(penKey, new RectangleF(xformedRect.Left, xformedRect.Top, xformedRect.Width, xformedRect.Height));
+        }
+
+        // Draw the highlight. Everything must be draw in pixel coords so fast erase works correctly.
+        public override void Highlight(IGraphicsTarget g, Matrix xformWorldToPixel, object brush, bool erasing)
+        {
+            RectangleF highlightBounds = GetHighlightBounds();
+            
+            if (!erasing && imageBitmap != null)
+            {
+                PointF[] topLeftPixel = { RotationPoint };
+                xformWorldToPixel.TransformPoints(topLeftPixel);
+
+                // Outline in white, makes the red text pop much better.
+                object whitePenKey = new object();
+                g.CreatePen(whitePenKey, CmykColor.FromCmyk(0, 0, 0, 0), 2, LineCapMode.Round, LineJoinMode.Round, 5);
+
+                Matrix rotation = new Matrix();
+                rotation.Translate(topLeftPixel[0].X, topLeftPixel[0].Y);
+                rotation.RotateAt(-orientation, new PointF(0, 0));
+                g.PushTransform(rotation);
+
+                //RectangleF xformedRect = Geometry.TransformRectangle(xformWorldToPixel, rect);
+                //new RectangleF(xformedRect.Left, xformedRect.Top, xformedRect.Width, xformedRect.Height)
+                RectangleF xformedRect = new RectangleF(0, 0, TransformDistance(rect.Width, xformWorldToPixel), TransformDistance(rect.Height, xformWorldToPixel));
+                g.DrawRectangle(whitePenKey, xformedRect);
+
+                // 25% transparent brush.
+                object fillBrushKey = new object();
+                g.CreateSolidBrush(fillBrushKey, CmykColor.FromRgba(NormalCourseAppearance.highlightColor.R / 255F, NormalCourseAppearance.highlightColor.G / 255F, NormalCourseAppearance.highlightColor.B / 255F, 0.25F));
+
+                // Draw the interior
+                g.FillRectangle(fillBrushKey, xformedRect);
+
+                using (IBitmapGraphicsTarget target = Services.BitmapGraphicsTargetProvider.CreateBitmapGraphicsTarget(imageBitmap.PixelWidth, imageBitmap.PixelHeight, CmykColor.FromCmyka(0, 0, 0, 0, 0), DefaultColorConverter.Instance)) {
+                    object redBrush = new object();
+                    target.CreateSolidBrush(redBrush, CmykColor.FromColor(NormalCourseAppearance.highlightColor));
+                    for (int y = 0; y < imageBitmap.PixelHeight; ++y) {
+                        for (int x = 0; x < imageBitmap.PixelWidth; ++x) {
+                            Color pixel = imageBitmap.GetPixel(x, y);
+                            if (pixel.A > 0 && (pixel.R + pixel.G + pixel.B) / 3 < 128)
+                                target.FillRectangle(redBrush, new RectangleF(x, y, 1, 1));
+                        }
+                    }
+                    using (IGraphicsBitmap highlightBitmap = target.FinishBitmap())
+                        g.DrawBitmap(highlightBitmap, xformedRect, BitmapScaling.HighQuality);
+                }
+                g.PopTransform();
+            }
+
+            // Draw an outline.
+            if (showHandles)
+                DrawBorderedRectangle(g, xformWorldToPixel, highlightBounds, brush, erasing);
+        }
+
+        public override double DistanceFromPoint(PointF pt)
+        {
+            if (orientation != 0) {
+                Matrix inverseRotation = new Matrix();
+                inverseRotation.RotateAt(-orientation, RotationPoint);
+                pt = Geometry.TransformPoint(pt, inverseRotation);
+            }
+
+            return base.DistanceFromPoint(pt);
         }
 
         public override void AddToMap(Map map, SymColor symColor, SymColor lower_symColor, CourseLayout.MapRenderOptions mapRenderOptions, Dictionary<object, SymDef> dict)
@@ -3614,9 +3567,9 @@ namespace PurplePen
             if (mapRenderOptions.RenderImagesAsTemplates) {
                 IList<TemplateInfo> currentTemplates = map.Templates;
 
-                PointF center = Geometry.RectCenter(rect);
+                PointF center = RotatedCenter;
                 float dpi = (25.4F * imageBitmap.PixelWidth) / rect.Width;
-                TemplateInfo newTemplate = new TemplateInfo(imageName, center, dpi, 0, 1.0F, 1.0F, 0, true, null, true);
+                TemplateInfo newTemplate = new TemplateInfo(imageName, center, dpi, orientation, 1.0F, 1.0F, 0, true, null, true);
 
                 List<TemplateInfo> newTemplates = new List<TemplateInfo>(currentTemplates.Count + 1);
                 newTemplates.Add(newTemplate);
@@ -3633,8 +3586,8 @@ namespace PurplePen
                 //ImageSymDef layoutSymDef = (ImageSymDef)dict["ximage"];
                 ImageSymDef layoutSymDef = (ImageSymDef)dict[CourseLayout.KeyLayout];
 
-                PointF center = Geometry.RectCenter(rect);
-                ImageBitmapSymbol symbol = new ImageBitmapSymbol(layoutSymDef, imageName, center, rect.Width / imageBitmap.PixelWidth, rect.Height / imageBitmap.PixelHeight, null, true, specialId.id, imageLoader);
+                PointF center = RotatedCenter;
+                ImageBitmapSymbol symbol = new ImageBitmapSymbol(layoutSymDef, imageName, center, rect.Width / imageBitmap.PixelWidth, rect.Height / imageBitmap.PixelHeight, null, true, specialId.id, imageLoader, orientation);
                 map.AddSymbol(symbol);
             }
         }
@@ -3647,6 +3600,8 @@ namespace PurplePen
             if (((ImageCourseObj)obj).imageName != imageName)
                 return false;
             if (((ImageCourseObj)obj).imageBitmap != imageBitmap)
+                return false;
+            if (((ImageCourseObj)obj).orientation != orientation)
                 return false;
 
             return base.Equals(obj);
@@ -3722,6 +3677,16 @@ namespace PurplePen
                     return null;
                 }
             }
+
+            /*
+            public override string ToString()
+            {
+                string result = base.ToString();
+                //JU: InvariantCulture for decimal formating
+                result += string.Format(CultureInfo.InvariantCulture, "rect:{{X={0:0.##},Y={1:0.##},Width={2:0.##},Height={3:0.##}}} orientation:{4:0.##}", rect.X, rect.Y, rect.Width, rect.Height, orientation);
+                return result;
+            }
+            */
         }
     }
 

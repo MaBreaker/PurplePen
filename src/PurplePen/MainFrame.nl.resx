@@ -277,7 +277,7 @@
     <value>Creëer XML uitwisselings bestand</value>
   </data>
   <data name="openImageDialog.Filter" xml:space="preserve">
-    <value>Afbeelding|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Afbeelding|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="saveGpxFileDialog.Filter" xml:space="preserve">
     <value>GPX file|*.gpx</value>

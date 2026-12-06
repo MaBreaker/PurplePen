@@ -718,7 +718,7 @@
     <value>Vie XML-tiedostoon</value>
   </data>
   <data name="openImageDialog.Filter" xml:space="preserve">
-    <value>Kuvatiedosto|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Kuvatiedosto|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="saveGpxFileDialog.Filter" xml:space="preserve">
     <value>GPX-tiedosto|*.gpx</value>
@@ -732,10 +732,10 @@
   <data name="addSpecialItemMenu.Text" xml:space="preserve">
     <value>Lisää &amp;erityiskohde</value>
   </data>
-  <data name="gpsMenu.Text" xml:space="preserve">
-    <value>&amp;GPS</value>
-  </data>
   <data name="ncross.Text" xml:space="preserve">
     <value>Lisää erityiskohde</value>
+  </data>
+  <data name="gpsMenu.Text" xml:space="preserve">
+    <value>&amp;GPS</value>
   </data>
 </root>

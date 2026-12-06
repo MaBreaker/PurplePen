@@ -5321,7 +5321,7 @@ namespace AvPurplePen {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Image file|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff.
+        ///   Looks up a localized string similar to Image file|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff,*.svg.
         /// </summary>
         public static string MainFrame_openImageDialog_Filter {
             get {

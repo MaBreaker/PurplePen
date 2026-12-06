@@ -677,9 +677,8 @@ After pressing OK, try to find a copy of the map file on your computer.</value>
     <value>Create XML Interchange File</value>
   </data>
   <data name="OpenImageDialog_Filter" xml:space="preserve">
-    <value>Image file|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Image file|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
-  <!-- JU: Overlay -->
   <data name="Orange" xml:space="preserve">
     <value>Orange</value>
   </data>

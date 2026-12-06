@@ -625,7 +625,7 @@ Trykk OK og forsøk å finne kartfilen på din datamaskin.</value>
     <value>Lag en XML-fil for eksport</value>
   </data>
   <data name="OpenImageDialog_Filter" xml:space="preserve">
-    <value>Bilde fil|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Bilde fil|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="FinishButtonText" xml:space="preserve">
     <value>&amp;Fullfør</value>

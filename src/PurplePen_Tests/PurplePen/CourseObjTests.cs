@@ -99,9 +99,10 @@ namespace PurplePen.Tests
         }
 
         // Render one course object to a map.
-        internal Map RenderCourseObjToMap(CourseObj courseobj)
+        internal Map RenderCourseObjToMap(CourseObj courseobj, bool renderImagesAsTemplates = false)
         {
             CourseLayout.MapRenderOptions mapRenderOptions = new CourseLayout.MapRenderOptions();
+            mapRenderOptions.RenderImagesAsTemplates = renderImagesAsTemplates;
             Map map = new Map(new Skia_TextMetrics(), null);
 
             using (map.Write()) {
@@ -186,6 +187,19 @@ namespace PurplePen.Tests
             });
 
             return bm;
+        }
+
+        internal Bitmap RenderHighlightToBitmap(CourseObj courseobj)
+        {
+            return TestRenderingUtils.RenderToBitmap(250, 250, new RectangleF(0, 0, 250F, 250F), false, g => {
+                object backColorBrush = new object();
+                g.CreateSolidBrush(backColorBrush, CmykColor.FromColor(Color.White));
+                g.FillRectangle(backColorBrush, new RectangleF(0, 0, 250, 250));
+
+                object highlightBrush = new object();
+                g.CreateSolidBrush(highlightBrush, CmykColor.FromColor(Color.Red));
+                courseobj.Highlight(g, GetTransform(new Size(250, 250)), highlightBrush, false);
+            });
         }
 
         // Render to a bitmap and check against the saved version.
@@ -957,6 +971,120 @@ namespace PurplePen.Tests
         {
             ImageCourseObj courseobj = CreateImageCourseObj();
             CheckRenderBitmap(courseobj, "image");
+        }
+
+        [TestMethod]
+        public void RotatedImageBitmap()
+        {
+            ImageCourseObj unrotatedImage = CreateImageCourseObj();
+            ImageCourseObj rotatedImage = CreateImageCourseObj();
+            rotatedImage.orientation = 90;
+
+            Map map = RenderCourseObjToMap(rotatedImage);
+            using (map.Read()) {
+                ImageBitmapSymbol imageSymbol = null;
+                foreach (PurplePen.MapModel.Symbol symbol in map.AllSymbols) {
+                    if (symbol is ImageBitmapSymbol bitmapSymbol) {
+                        imageSymbol = bitmapSymbol;
+                        break;
+                    }
+                }
+
+                Assert.IsNotNull(imageSymbol);
+                Assert.AreEqual(90, imageSymbol.Rotation);
+                Assert.AreEqual(unrotatedImage.rect.Height, imageSymbol.BoundingBox.Width, 0.001F);
+                Assert.AreEqual(unrotatedImage.rect.Width, imageSymbol.BoundingBox.Height, 0.001F);
+
+                Matrix rotation = new Matrix();
+                rotation.RotateAt(rotatedImage.orientation, rotatedImage.rect.BottomLeft());
+                PointF expectedCenter = Geometry.TransformPoint(Geometry.RectCenter(unrotatedImage.rect), rotation);
+                Assert.AreEqual(expectedCenter.X, imageSymbol.Location.X, 0.001F);
+                Assert.AreEqual(expectedCenter.Y, imageSymbol.Location.Y, 0.001F);
+            }
+
+            using (Bitmap unrotatedBitmap = RenderToBitmap(unrotatedImage, Color.White))
+            using (Bitmap rotatedBitmap = RenderToBitmap(rotatedImage, Color.White)) {
+                bool pixelsDiffer = false;
+                for (int y = 0; y < unrotatedBitmap.Height && !pixelsDiffer; ++y) {
+                    for (int x = 0; x < unrotatedBitmap.Width; ++x) {
+                        if (unrotatedBitmap.GetPixel(x, y) != rotatedBitmap.GetPixel(x, y)) {
+                            pixelsDiffer = true;
+                            break;
+                        }
+                    }
+                }
+
+                Assert.IsTrue(pixelsDiffer);
+            }
+        }
+
+        [TestMethod]
+        public void RotatedTextHighlightBox()
+        {
+            BasicTextCourseObj unrotatedText = new BasicTextCourseObj(SpecialId(0), "", new RectangleF(-3, -2, 7, 5),
+                "Arial", TextEffects.Regular, SpecialColor.UpperPurple, -1, 0, false);
+            BasicTextCourseObj rotatedText = new BasicTextCourseObj(SpecialId(0), "", new RectangleF(-3, -2, 7, 5),
+                "Arial", TextEffects.Regular, SpecialColor.UpperPurple, -1, 0, false);
+            rotatedText.orientation = 45;
+
+            using (Bitmap unrotatedBitmap = RenderHighlightToBitmap(unrotatedText))
+            using (Bitmap rotatedBitmap = RenderHighlightToBitmap(rotatedText)) {
+                bool pixelsDiffer = false;
+                for (int y = 0; y < unrotatedBitmap.Height && !pixelsDiffer; ++y) {
+                    for (int x = 0; x < unrotatedBitmap.Width; ++x) {
+                        if (unrotatedBitmap.GetPixel(x, y) != rotatedBitmap.GetPixel(x, y)) {
+                            pixelsDiffer = true;
+                            break;
+                        }
+                    }
+                }
+
+                Assert.IsTrue(pixelsDiffer);
+            }
+        }
+
+        [TestMethod]
+        public void RotatedImageHighlight()
+        {
+            ImageCourseObj unrotatedImage = CreateImageCourseObj();
+            ImageCourseObj rotatedImage = CreateImageCourseObj();
+            rotatedImage.orientation = 90;
+
+            RectangleF rotatedBounds = rotatedImage.GetHighlightBounds();
+            Assert.AreEqual(unrotatedImage.rect.Height, rotatedBounds.Width, 0.001F);
+            Assert.AreEqual(unrotatedImage.rect.Width, rotatedBounds.Height, 0.001F);
+
+            using (Bitmap unrotatedBitmap = RenderHighlightToBitmap(unrotatedImage))
+            using (Bitmap rotatedBitmap = RenderHighlightToBitmap(rotatedImage)) {
+                bool pixelsDiffer = false;
+                for (int y = 0; y < unrotatedBitmap.Height && !pixelsDiffer; ++y) {
+                    for (int x = 0; x < unrotatedBitmap.Width; ++x) {
+                        if (unrotatedBitmap.GetPixel(x, y) != rotatedBitmap.GetPixel(x, y)) {
+                            pixelsDiffer = true;
+                            break;
+                        }
+                    }
+                }
+
+                Assert.IsTrue(pixelsDiffer);
+            }
+        }
+
+        [TestMethod]
+        public void RotatedImageTemplate()
+        {
+            ImageCourseObj rotatedImage = CreateImageCourseObj();
+            rotatedImage.orientation = 90;
+
+            Map map = RenderCourseObjToMap(rotatedImage, true);
+            using (map.Read()) {
+                Assert.AreEqual(90, map.Templates[0].angle);
+                Matrix rotation = new Matrix();
+                rotation.RotateAt(rotatedImage.orientation, rotatedImage.rect.BottomLeft());
+                PointF expectedCenter = Geometry.TransformPoint(Geometry.RectCenter(rotatedImage.rect), rotation);
+                Assert.AreEqual(expectedCenter.X, map.Templates[0].centerPoint.X, 0.001F);
+                Assert.AreEqual(expectedCenter.Y, map.Templates[0].centerPoint.Y, 0.001F);
+            }
         }
 
         [TestMethod]
@@ -2661,6 +2789,47 @@ namespace PurplePen.Tests
         }
 
         [TestMethod]
+        public void GetRotatedTextHandles()
+        {
+            BasicTextCourseObj textObj = new BasicTextCourseObj(SpecialId(0), "Rotated", new RectangleF(-3, -2, 7, 5),
+                "Arial", TextEffects.Regular, SpecialColor.UpperPurple, -1, 45, false);
+            RectangleF bounds = textObj.rect;
+            float middleWidth = (bounds.Left + bounds.Right) / 2;
+            float middleHeight = (bounds.Top + bounds.Bottom) / 2;
+            PointF[] expected = {
+                new PointF(bounds.Left, bounds.Top), new PointF(middleWidth, bounds.Top), new PointF(bounds.Right, bounds.Top),
+                new PointF(bounds.Left, middleHeight), new PointF(bounds.Right, middleHeight),
+                new PointF(bounds.Left, bounds.Bottom), new PointF(middleWidth, bounds.Bottom), new PointF(bounds.Right, bounds.Bottom)
+            };
+
+            TestUtil.TestEnumerableAnyOrder(expected, textObj.GetHandles());
+
+            RectangleF highlightBounds = textObj.GetHighlightBounds();
+            Assert.AreEqual(bounds.Left, highlightBounds.Left, 0.001F);
+            Assert.AreEqual(bounds.Top, highlightBounds.Top, 0.001F);
+            Assert.AreEqual(bounds.Right, highlightBounds.Right, 0.001F);
+            Assert.AreEqual(bounds.Bottom, highlightBounds.Bottom, 0.001F);
+        }
+
+        [TestMethod]
+        public void MoveRotatedTextHandles()
+        {
+            for (int handleIndex = 0; handleIndex < 8; ++handleIndex) {
+                BasicTextCourseObj textObj = new BasicTextCourseObj(SpecialId(0), "Rotated", new RectangleF(-3, -2, 7, 5),
+                    "Arial", TextEffects.Regular, SpecialColor.UpperPurple, -1, 45, false);
+                PointF[] handles = textObj.GetHandles();
+                PointF fixedHandle = handles[7 - handleIndex];
+                PointF movedHandle = handles[handleIndex];
+
+                textObj.MoveHandle(movedHandle, new PointF(movedHandle.X + 0.25F, movedHandle.Y + 0.25F));
+
+                Assert.AreEqual(fixedHandle.X, textObj.GetHandles()[7 - handleIndex].X, 0.001F);
+                Assert.AreEqual(fixedHandle.Y, textObj.GetHandles()[7 - handleIndex].Y, 0.001F);
+                Assert.IsTrue(textObj.GetHighlightBounds().Contains(textObj.topLeft));
+            }
+        }
+
+        [TestMethod]
         public void GetImageBitmapHandles()
         {
             ImageCourseObj courseObj = CreateImageCourseObj();
@@ -2673,6 +2842,53 @@ namespace PurplePen.Tests
                new PointF(left, (top + bottom) / 2), new PointF(right, (top + bottom) / 2) };
 
             TestUtil.TestEnumerableAnyOrder(expected, handles);
+        }
+
+        [TestMethod]
+        public void GetRotatedImageBitmapHandles()
+        {
+            ImageCourseObj courseObj = CreateImageCourseObj();
+            courseObj.orientation = 45;
+            RectangleF rect = courseObj.rect;
+            PointF[] corners = {
+                new PointF(rect.Left, rect.Top), new PointF(rect.Right, rect.Top),
+                new PointF(rect.Right, rect.Bottom), new PointF(rect.Left, rect.Bottom)
+            };
+            Matrix rotation = new Matrix();
+            rotation.RotateAt(courseObj.orientation, rect.BottomLeft());
+            rotation.TransformPoints(corners);
+            PointF[] expected = {
+                corners[0], new PointF((corners[0].X + corners[1].X) / 2, (corners[0].Y + corners[1].Y) / 2), corners[1],
+                new PointF((corners[0].X + corners[3].X) / 2, (corners[0].Y + corners[3].Y) / 2),
+                new PointF((corners[1].X + corners[2].X) / 2, (corners[1].Y + corners[2].Y) / 2),
+                corners[3], new PointF((corners[3].X + corners[2].X) / 2, (corners[3].Y + corners[2].Y) / 2), corners[2]
+            };
+
+            TestUtil.TestEnumerableAnyOrder(expected, courseObj.GetHandles());
+        }
+
+        [TestMethod]
+        public void MoveRotatedImageHandles()
+        {
+            for (int handleIndex = 0; handleIndex < 8; ++handleIndex) {
+                ImageCourseObj courseObj = CreateImageCourseObj();
+                courseObj.orientation = 45;
+                PointF[] handles = courseObj.GetHandles();
+                PointF fixedHandle = handles[7 - handleIndex];
+                PointF movedHandle = handles[handleIndex];
+
+                Matrix rotation = new Matrix();
+                rotation.RotateAt(-courseObj.orientation, courseObj.rect.BottomLeft());
+                PointF localMoved = Geometry.TransformPoint(movedHandle, rotation);
+                PointF localTarget = new PointF(localMoved.X + 0.25F, localMoved.Y + 0.25F);
+                Matrix inverseRotation = new Matrix();
+                inverseRotation.RotateAt(courseObj.orientation, courseObj.rect.BottomLeft());
+                PointF target = Geometry.TransformPoint(localTarget, inverseRotation);
+                courseObj.MoveHandle(movedHandle, target);
+
+                Assert.AreEqual(fixedHandle.X, courseObj.GetHandles()[7 - handleIndex].X, 0.001F);
+                Assert.AreEqual(fixedHandle.Y, courseObj.GetHandles()[7 - handleIndex].Y, 0.001F);
+            }
         }
 
         [TestMethod]
@@ -2696,17 +2912,106 @@ namespace PurplePen.Tests
         public void GetImageHandleCursors()
         {
             ImageCourseObj courseObj = CreateImageCourseObj();
-            RectangleF rect = courseObj.rect;
-            float left = rect.Left, right = rect.Right, top = rect.Bottom, bottom = rect.Top;  // top,bottom inverted due to coord system.
+            PredefinedMousePointerShape[] expectedCursors = { PredefinedMousePointerShape.SizeNESW, PredefinedMousePointerShape.SizeNS, PredefinedMousePointerShape.SizeNWSE, PredefinedMousePointerShape.SizeWE,
+                 PredefinedMousePointerShape.SizeWE, PredefinedMousePointerShape.SizeNWSE, PredefinedMousePointerShape.SizeNS, PredefinedMousePointerShape.SizeNESW };
 
-            PointF[] expected = { new PointF(left, top), new PointF(right, top), new PointF(left, bottom), new PointF(right, bottom),
-               new PointF((left + right) / 2, top), new PointF((left + right) / 2, bottom),
-               new PointF(left, (top + bottom) / 2), new PointF(right, (top + bottom) / 2) };
-            PredefinedMousePointerShape[] expectedCursors = { PredefinedMousePointerShape.SizeNWSE, PredefinedMousePointerShape.SizeNESW, PredefinedMousePointerShape.SizeNESW, PredefinedMousePointerShape.SizeNWSE, 
-                PredefinedMousePointerShape.SizeNS, PredefinedMousePointerShape.SizeNS, PredefinedMousePointerShape.SizeWE, PredefinedMousePointerShape.SizeWE };
+            PointF[] handles = courseObj.GetHandles();
+            for (int i = 0; i < handles.Length; ++i)
+                Assert.AreEqual(expectedCursors[i], courseObj.GetHandleCursor(handles[i]).PredefinedShape);
+        }
 
-            for (int i = 0; i < expected.Length; ++i)
-                Assert.AreEqual(expectedCursors[i], courseObj.GetHandleCursor(expected[i]).PredefinedShape);
+        [TestMethod]
+        public void GetRotatedImageHandleCursors()
+        {
+            float[] orientations = { 0, 45, 90, 135 };
+            PredefinedMousePointerShape[][] expectedCursors = {
+                new[] { PredefinedMousePointerShape.SizeNESW, PredefinedMousePointerShape.SizeNS, PredefinedMousePointerShape.SizeNWSE, PredefinedMousePointerShape.SizeWE, PredefinedMousePointerShape.SizeWE, PredefinedMousePointerShape.SizeNWSE, PredefinedMousePointerShape.SizeNS, PredefinedMousePointerShape.SizeNESW },
+                new[] { PredefinedMousePointerShape.SizeWE, PredefinedMousePointerShape.SizeNESW, PredefinedMousePointerShape.SizeNS, PredefinedMousePointerShape.SizeNWSE, PredefinedMousePointerShape.SizeNWSE, PredefinedMousePointerShape.SizeNS, PredefinedMousePointerShape.SizeNESW, PredefinedMousePointerShape.SizeWE },
+                new[] { PredefinedMousePointerShape.SizeNWSE, PredefinedMousePointerShape.SizeWE, PredefinedMousePointerShape.SizeNESW, PredefinedMousePointerShape.SizeNS, PredefinedMousePointerShape.SizeNS, PredefinedMousePointerShape.SizeNESW, PredefinedMousePointerShape.SizeWE, PredefinedMousePointerShape.SizeNWSE },
+                new[] { PredefinedMousePointerShape.SizeNS, PredefinedMousePointerShape.SizeNWSE, PredefinedMousePointerShape.SizeWE, PredefinedMousePointerShape.SizeNESW, PredefinedMousePointerShape.SizeNESW, PredefinedMousePointerShape.SizeWE, PredefinedMousePointerShape.SizeNWSE, PredefinedMousePointerShape.SizeNS }
+            };
+
+            for (int orientationIndex = 0; orientationIndex < orientations.Length; ++orientationIndex) {
+                ImageCourseObj courseObj = CreateImageCourseObj();
+                courseObj.orientation = orientations[orientationIndex];
+                PointF[] handles = courseObj.GetHandles();
+                for (int handleIndex = 0; handleIndex < handles.Length; ++handleIndex) {
+                    MousePointerShape cursor = courseObj.GetHandleCursor(handles[handleIndex]);
+                    Assert.AreEqual(expectedCursors[orientationIndex][handleIndex], cursor.PredefinedShape,
+                        string.Format("orientation {0}, handle {1}", orientations[orientationIndex], handleIndex));
+                }
+            }
+        }
+
+        [TestMethod]
+        public void MoveRotatedImageHandlesAcrossOppositeEdge()
+        {
+            for (int handleIndex = 0; handleIndex < 8; ++handleIndex) {
+                ImageCourseObj courseObj = CreateImageCourseObj();
+                courseObj.orientation = 45;
+                PointF[] initialHandles = courseObj.GetHandles();
+                PointF oppositeHandleInMap = initialHandles[7 - handleIndex];
+                Matrix toLocal = new Matrix();
+                toLocal.RotateAt(-courseObj.orientation, courseObj.rect.BottomLeft());
+                PointF[] localHandles = Geometry.TransformPoints(initialHandles, toLocal);
+                PointF draggedHandle = localHandles[handleIndex];
+                PointF oppositeHandle = localHandles[7 - handleIndex];
+                PointF localCrossed = new PointF(oppositeHandle.X + (oppositeHandle.X - draggedHandle.X) * 0.5F,
+                    oppositeHandle.Y + (oppositeHandle.Y - draggedHandle.Y) * 0.5F);
+                RectangleF localRect = courseObj.rect;
+                int crossedHandleIndex = handleIndex;
+                if ((handleIndex == 0 || handleIndex == 3 || handleIndex == 5) && localCrossed.X > localRect.Right)
+                    crossedHandleIndex = FlipImageHandleHorizontally(crossedHandleIndex);
+                if ((handleIndex == 2 || handleIndex == 4 || handleIndex == 7) && localCrossed.X < localRect.Left)
+                    crossedHandleIndex = FlipImageHandleHorizontally(crossedHandleIndex);
+                if (handleIndex < 3 && localCrossed.Y > localRect.Bottom)
+                    crossedHandleIndex = FlipImageHandleVertically(crossedHandleIndex);
+                if (handleIndex > 4 && localCrossed.Y < localRect.Top)
+                    crossedHandleIndex = FlipImageHandleVertically(crossedHandleIndex);
+                Matrix toMap = new Matrix();
+                toMap.RotateAt(courseObj.orientation, courseObj.rect.BottomLeft());
+                PointF crossedHandle = Geometry.TransformPoint(localCrossed, toMap);
+
+                courseObj.MoveHandle(initialHandles[handleIndex], crossedHandle);
+
+                PointF[] finalHandles = courseObj.GetHandles();
+                PointF nearestHandle = finalHandles[0];
+                double nearestDistance = Geometry.Distance(oppositeHandleInMap, nearestHandle);
+                foreach (PointF handle in finalHandles) {
+                    double distance = Geometry.Distance(oppositeHandleInMap, handle);
+                    if (distance < nearestDistance) {
+                        nearestDistance = distance;
+                        nearestHandle = handle;
+                    }
+                }
+                Assert.IsTrue(nearestDistance < 0.001, string.Format("handle {0}, moved role {1}", handleIndex, crossedHandleIndex));
+            }
+        }
+
+        private static int FlipImageHandleHorizontally(int handleIndex)
+        {
+            switch (handleIndex) {
+                case 0: return 2;
+                case 2: return 0;
+                case 3: return 4;
+                case 4: return 3;
+                case 5: return 7;
+                case 7: return 5;
+                default: return handleIndex;
+            }
+        }
+
+        private static int FlipImageHandleVertically(int handleIndex)
+        {
+            switch (handleIndex) {
+                case 0: return 5;
+                case 1: return 6;
+                case 2: return 7;
+                case 5: return 0;
+                case 6: return 1;
+                case 7: return 2;
+                default: return handleIndex;
+            }
         }
 
         // Move a description handle and make sure the description ends up in the right place.

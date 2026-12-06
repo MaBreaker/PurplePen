@@ -38,6 +38,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
+using PurplePen.Graphics2D;
 using PurplePen.MapView;
 
 using TestingUtils;
@@ -172,6 +173,46 @@ namespace PurplePen.Tests
             Special special = eventDB.GetSpecial(SpecialId(2));
             Assert.AreEqual(new PointF(76, -4.8F), special.locations[0]);
             Assert.AreEqual(43.4F, special.orientation, 0.1F);
+        }
+
+        [TestMethod]
+        public void RotateImagePreview()
+        {
+            ImageCourseObj imageObj = new ImageCourseObj(Id<Special>.None, 1, defaultCourseAppearance,
+                new PointF[] { new PointF(0, 0), new PointF(2, 4) }, "image.png", null, 12);
+            Assert.AreEqual(12, imageObj.orientation);
+            RotateMode rotateMode = new RotateMode(controller, imageObj);
+            CourseObj previewObj = (CourseObj)rotateMode.GetHighlights(Pane.Map)[0];
+            Assert.AreEqual(12, ((ImageCourseObj)previewObj).orientation);
+            Assert.IsFalse(previewObj.showHandles);
+            bool displayUpdateNeeded = false;
+            PointF rotationPoint = new PointF(imageObj.rect.Left, imageObj.rect.Bottom);
+
+            rotateMode.MouseMoved(Pane.Map, new PointF(rotationPoint.X - 1, rotationPoint.Y), 0.1F, ref displayUpdateNeeded);
+            Assert.IsTrue(displayUpdateNeeded);
+
+            CourseObj[] highlights = (CourseObj[])rotateMode.GetHighlights(Pane.Map);
+            Assert.AreEqual(1, highlights.Length);
+            Assert.IsFalse(highlights[0].showHandles);
+            Assert.AreEqual(90, ((ImageCourseObj)highlights[0]).orientation, 0.1F);
+        }
+
+        [TestMethod]
+        public void RotateTextPreviewHidesHandles()
+        {
+            BasicTextCourseObj textObj = new BasicTextCourseObj(Id<Special>.None, "Text", new RectangleF(0, 0, 2, 1),
+                "Arial", TextEffects.Regular, SpecialColor.UpperPurple, -1, 0, false);
+            RotateMode rotateMode = new RotateMode(controller, textObj);
+
+            CourseObj previewObj = (CourseObj)rotateMode.GetHighlights(Pane.Map)[0];
+            Assert.IsFalse(previewObj.showHandles);
+
+            bool displayUpdateNeeded = false;
+            rotateMode.MouseMoved(Pane.Map, new PointF(-1, 0), 0.1F, ref displayUpdateNeeded);
+            previewObj = (CourseObj)rotateMode.GetHighlights(Pane.Map)[0];
+
+            Assert.IsFalse(previewObj.showHandles);
+            Assert.AreNotEqual(0, ((BasicTextCourseObj)previewObj).orientation);
         }
     }
 

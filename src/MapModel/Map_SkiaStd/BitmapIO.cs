@@ -35,8 +35,10 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Xml;
 using PurplePen.Graphics2D;
 using SkiaSharp;
+using Svg.Skia;
 
 namespace PurplePen.MapModel
 {
@@ -126,6 +128,33 @@ namespace PurplePen.MapModel
                 data = ms.ToArray();
             }
 
+            //JU: SVG support
+            if (IsSvg(data)) {
+                using (SKSvg svg = new SKSvg())
+                using (MemoryStream svgStream = new MemoryStream(data)) {
+                    svg.Load(svgStream);
+                    SKPicture picture = svg.Picture;
+                    if (picture == null)
+                        throw new InvalidDataException("Failed to decode SVG image.");
+
+                    SKRect bounds = picture.CullRect;
+                    if (!float.IsFinite(bounds.Left) || !float.IsFinite(bounds.Top) || !float.IsFinite(bounds.Width) || !float.IsFinite(bounds.Height) ||
+                        bounds.Width <= 0 || bounds.Height <= 0 || bounds.Width > int.MaxValue || bounds.Height > int.MaxValue)
+                        throw new InvalidDataException("SVG image has invalid dimensions.");
+
+                    int width = (int)Math.Ceiling(bounds.Width);
+                    int height = (int)Math.Ceiling(bounds.Height);
+                    SKBitmap bitmap = new SKBitmap(new SKImageInfo(width, height, SKImageInfo.PlatformColorType, SKAlphaType.Premul));
+                    using (SKCanvas canvas = new SKCanvas(bitmap)) {
+                        canvas.Translate(-bounds.Left, -bounds.Top);
+                        canvas.DrawPicture(picture);
+                        canvas.Flush();
+                    }
+
+                    return new BitmapWithResolution(bitmap, GraphicsBitmapFormat.Other, 96, 96);
+                }
+            }
+
             // JU: Replace vulnerable ImageSharp with SkiaSharp
             using (SKData skData = SKData.CreateCopy(data))
             using (SKCodec codec = SKCodec.Create(skData)) {
@@ -153,6 +182,24 @@ namespace PurplePen.MapModel
 
                 return new BitmapWithResolution(bitmap, format, horizontalDpi, verticalDpi);
             }
+        }
+
+        private static bool IsSvg(byte[] data)
+        {
+            try {
+                using (MemoryStream stream = new MemoryStream(data))
+                using (XmlReader reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null })) {
+                    while (reader.Read()) {
+                        if (reader.NodeType == XmlNodeType.Element)
+                            return reader.LocalName.Equals("svg", StringComparison.OrdinalIgnoreCase);
+                    }
+                }
+            }
+            catch (XmlException) {
+                return false;
+            }
+
+            return false;
         }
 
         /// <summary>

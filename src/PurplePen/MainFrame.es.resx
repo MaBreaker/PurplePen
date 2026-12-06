@@ -682,7 +682,7 @@
     <value>Crear archivo XML de intercambio</value>
   </data>
   <data name="openImageDialog.Filter" xml:space="preserve">
-    <value>Archivo de imagen|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Archivo de imagen|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="saveGpxFileDialog.Filter" xml:space="preserve">
     <value>Archivo GPX|*.gpx</value>

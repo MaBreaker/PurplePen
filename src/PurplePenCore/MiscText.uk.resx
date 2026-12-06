@@ -623,7 +623,7 @@
     <value>Створити файл обміну даними XML</value>
   </data>
   <data name="OpenImageDialog_Filter" xml:space="preserve">
-    <value>Файл зображення|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Файл зображення|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="FinishButtonText" xml:space="preserve">
     <value>&amp;Фініш</value>

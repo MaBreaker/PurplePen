@@ -586,7 +586,7 @@ namespace PurplePen
 
             case SpecialKind.Image:
                 Special imageSpecial = eventDB.GetSpecial(specialId);
-                courseObj = new ImageCourseObj(specialId, courseObjRatio, appearance, special.locations, imageSpecial.text, imageSpecial.imageBitmap); 
+                courseObj = new ImageCourseObj(specialId, courseObjRatio, appearance, special.locations, imageSpecial.text, imageSpecial.imageBitmap /* JU: Rotated images */, special.orientation); 
                 break;
 
             case SpecialKind.Text:

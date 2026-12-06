@@ -54,6 +54,7 @@ namespace PurplePen
         {
             this.controller = controller;
             this.courseObj = (CourseObj) courseObj.Clone();
+            this.courseObj.showHandles = false;
 
             // Get the rotation center point based on object type
             this.rotationPoint = GetRotationPoint(courseObj);
@@ -110,8 +111,18 @@ namespace PurplePen
         {
             double angleInRadians = Math.Atan2(point.Y - rotationPoint.Y, point.X - rotationPoint.X);
             float angleInDegrees = (float) Geometry.RadiansToDegrees(angleInRadians);
-            courseObj = (CourseObj) courseObj.Clone();
-            //courseObj.ChangeOrientation(angleInDegrees);
+            angleInDegrees = angleInDegrees + 90;
+            
+            //JU: Snap rotation to 45deg
+            if (courseObj is ImageCourseObj || courseObj is TextCourseObj)
+            {
+                float snappedAngle = (float)(Math.Round(angleInDegrees / 45.0) * 45.0);
+                if (Math.Abs(angleInDegrees - snappedAngle) <= 5)
+                    angleInDegrees = snappedAngle;
+            }
+
+            courseObj.showHandles = false;
+            courseObj = (CourseObj)courseObj.Clone();
             SetOrientation(courseObj, angleInDegrees);
         }
 
@@ -129,6 +140,11 @@ namespace PurplePen
             if (obj is PointCourseObj pointObj)
             {
                 return pointObj.location;
+            }
+
+            if (obj is ImageCourseObj imageObj)
+            {
+                return imageObj.rect.BottomLeft();
             }
 
             if (obj is RectCourseObj rectObj)
@@ -155,6 +171,11 @@ namespace PurplePen
                 return pointObj.orientation;
             }
 
+            if (obj is ImageCourseObj imageObj)
+            {
+                return imageObj.orientation;
+            }
+
             /*
             if (obj is RectCourseObj rectObj)
             {
@@ -166,19 +187,25 @@ namespace PurplePen
         }
 
         // Set orientation for any rotatable object using reflection
-        private void SetOrientation(CourseObj obj, float angle)
+        private void SetOrientation(CourseObj obj, float newOrientation)
         {
             // TextCourseObj
             if (obj is TextCourseObj textObj)
             {
-                textObj.orientation = angle;
+                textObj.orientation = newOrientation;
                 return;
             }
 
             // PointCourseObj like CrossingCourseObj and ForbiddenCourseObj
             if (obj is PointCourseObj pointObj)
             {
-                pointObj.orientation = angle;
+                pointObj.orientation = newOrientation;
+                return;
+            }
+
+            if (obj is ImageCourseObj imageObj)
+            {
+                imageObj.orientation = newOrientation;
                 return;
             }
 

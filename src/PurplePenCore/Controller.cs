@@ -2892,6 +2892,10 @@ namespace PurplePen
             else if (selection.SelectionKind == SelectionKind.Special && eventDB.GetSpecial(selection.SelectedSpecial).kind == SpecialKind.Forbidden) {
                 return CommandStatus.Enabled;
             }
+            //JU: Rotated images
+            else if (selection.SelectionKind == SelectionKind.Special && eventDB.GetSpecial(selection.SelectedSpecial).kind == SpecialKind.Image) {
+                return CommandStatus.Enabled;
+            }
             else {
                 return CommandStatus.Disabled;
             }
@@ -2912,12 +2916,15 @@ namespace PurplePen
                 SetCommandMode(new RotateMode(this, selectionMgr.SelectedCourseObjects[0]));
             }
             //JU: Rotated texts
-            else if (selection.SelectionKind == SelectionKind.Special && eventDB.GetSpecial(selection.SelectedSpecial).kind == SpecialKind.Text)
-            {
+            else if (selection.SelectionKind == SelectionKind.Special && eventDB.GetSpecial(selection.SelectedSpecial).kind == SpecialKind.Text) {
                 SetCommandMode(new RotateMode(this, selectionMgr.SelectedCourseObjects[0]));
             }
             //JU: Rotated forbidden route marks
             else if (selection.SelectionKind == SelectionKind.Special && eventDB.GetSpecial(selection.SelectedSpecial).kind == SpecialKind.Forbidden) {
+                SetCommandMode(new RotateMode(this, selectionMgr.SelectedCourseObjects[0]));
+            }
+            //JU: Rotated images
+            else if (selection.SelectionKind == SelectionKind.Special && eventDB.GetSpecial(selection.SelectedSpecial).kind == SpecialKind.Image) {
                 SetCommandMode(new RotateMode(this, selectionMgr.SelectedCourseObjects[0]));
             }
         }
@@ -2943,20 +2950,26 @@ namespace PurplePen
                 undoMgr.EndCommand(8813);
             }
             //JU: Rotated texts
-            else if (selection.SelectionKind == SelectionKind.Special && eventDB.GetSpecial(selection.SelectedSpecial).kind == SpecialKind.Text)
-            {
+            else if (selection.SelectionKind == SelectionKind.Special && eventDB.GetSpecial(selection.SelectedSpecial).kind == SpecialKind.Text) {
                 Id<Special> specialId = selection.SelectedSpecial;
                 undoMgr.BeginCommand(8814, CommandNameText.Rotate);
                 ChangeEvent.ChangeSpecialOrientation(eventDB, specialId, newOrientation);
                 undoMgr.EndCommand(8814);
             }
             //JU: Rotated forbidden route marks
-            else if (selection.SelectionKind == SelectionKind.Special && eventDB.GetSpecial(selection.SelectedSpecial).kind == SpecialKind.Forbidden)
-            {
+            else if (selection.SelectionKind == SelectionKind.Special && eventDB.GetSpecial(selection.SelectedSpecial).kind == SpecialKind.Forbidden) {
                 Id<Special> specialId = selection.SelectedSpecial;
                 undoMgr.BeginCommand(8815, CommandNameText.Rotate);
                 ChangeEvent.ChangeSpecialOrientation(eventDB, specialId, newOrientation);
                 undoMgr.EndCommand(8815);
+            }
+            //JU: Rotated images
+            else if (selection.SelectionKind == SelectionKind.Special && eventDB.GetSpecial(selection.SelectedSpecial).kind == SpecialKind.Image)
+            {
+                Id<Special> specialId = selection.SelectedSpecial;
+                undoMgr.BeginCommand(8816, CommandNameText.Rotate);
+                ChangeEvent.ChangeSpecialOrientation(eventDB, specialId, newOrientation);
+                undoMgr.EndCommand(8816);
             }
         }
 
@@ -4094,7 +4107,7 @@ namespace PurplePen
                 SetCommandMode(new AddRectangleMode(this, undoMgr, selectionMgr, eventDB, (float)graphicsBitmap.PixelHeight / (float)graphicsBitmap.PixelWidth,
                     rect => new ImageCourseObj(Id<Special>.None, 1.0F, GetCourseAppearance(),
                                              new PointF[] { rect.Location, new PointF(rect.Right, rect.Bottom) },
-                                             imageName, graphicsBitmap),
+                                             imageName, graphicsBitmap /* JU: Rotated images */, 0.0F),
                     rect => ChangeEvent.AddImageSpecial(eventDB, rect, graphicsBitmap, imageData, imageName)
                     ));
             }

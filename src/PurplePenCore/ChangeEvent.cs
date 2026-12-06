@@ -880,7 +880,8 @@ namespace PurplePen
         {
             Special special = eventDB.GetSpecial(specialId);
 
-            Debug.Assert(special.kind == SpecialKind.OptCrossing /* JU: Rotated forbidden route marks and texts */ || special.kind == SpecialKind.Forbidden || special.kind == SpecialKind.Text);
+            //JU: Rotated forbidden route marks and texts and images
+            Debug.Assert(special.kind == SpecialKind.OptCrossing || special.kind == SpecialKind.Forbidden || special.kind == SpecialKind.Text || special.kind == SpecialKind.Image);
 
             special = (Special) special.Clone();
             special.orientation = newOrientation;

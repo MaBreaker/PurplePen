@@ -637,7 +637,7 @@ Abrir e salvar novamente o mapa na versão mais recente do OpenOrienteering Mapp
     <value>Criar Arquivo de Intercâmbio XML</value>
   </data>
   <data name="OpenImageDialog_Filter" xml:space="preserve">
-    <value>Arquivo de imagem |*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Arquivo de imagem |*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="FinishButtonText" xml:space="preserve">
     <value>&amp;Finalizar</value>

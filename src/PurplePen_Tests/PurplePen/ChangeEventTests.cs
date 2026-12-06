@@ -3637,6 +3637,11 @@ namespace PurplePen.Tests
             {
                 Assert.AreEqual(Math.IEEERemainder(oldSpecial.orientation + rotation, 360.0), Math.IEEERemainder(newSpecial.orientation, 360.0), 0.001);
             }
+            //JU: Rotated image special
+            else if (oldSpecial.kind == SpecialKind.Image)
+            {
+                Assert.AreEqual(Math.IEEERemainder(oldSpecial.orientation + rotation, 360.0), Math.IEEERemainder(newSpecial.orientation, 360.0), 0.001);
+            }
         }
 
         private void CheckChangesLegLocation(Leg newLeg, Leg oldLeg, Matrix matrix, float rotation, float scale)

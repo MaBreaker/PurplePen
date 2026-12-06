@@ -712,7 +712,7 @@
     <value>Créer un fichier d'interchange XML</value>
   </data>
   <data name="openImageDialog.Filter" xml:space="preserve">
-    <value>Fichier image|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>Fichier image|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="saveGpxFileDialog.Filter" xml:space="preserve">
     <value>Fichier GPX|*.gpx</value>
@@ -726,10 +726,10 @@
   <data name="addSpecialItemMenu.Text" xml:space="preserve">
     <value>Ajouter S&amp;ymbole Spécial</value>
   </data>
-  <data name="gpsMenu.Text" xml:space="preserve">
-    <value>&amp;GPS</value>
-  </data>
   <data name="ncross.Text" xml:space="preserve">
     <value>Ajouter un Symbole Spécial</value>
+  </data>
+  <data name="gpsMenu.Text" xml:space="preserve">
+    <value>&amp;GPS</value>
   </data>
 </root>

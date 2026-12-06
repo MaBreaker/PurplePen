@@ -706,7 +706,7 @@
     <value>建立 XML 交換檔案</value>
   </data>
   <data name="openImageDialog.Filter" xml:space="preserve">
-    <value>圖片圖檔|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>圖片圖檔|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="saveGpxFileDialog.Filter" xml:space="preserve">
     <value>GPX檔案|*.gpx</value>

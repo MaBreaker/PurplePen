@@ -365,6 +365,25 @@ namespace Map_Skia.Tests
         }
 
         [Test]
+        public void BitmapIOReadsSvg()
+        {
+            const string svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"12\"><rect width=\"8\" height=\"12\" fill=\"red\" /></svg>";
+            BitmapWithResolution result;
+            using (MemoryStream stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(svg))) {
+                result = BitmapIO.ReadBitmapFromStream(stream);
+            }
+
+            Assert.AreEqual(GraphicsBitmapFormat.Other, result.Format);
+            Assert.AreEqual(16, result.Bitmap.Width);
+            Assert.AreEqual(12, result.Bitmap.Height);
+            Assert.AreEqual(96, result.HorizontalResolution);
+            Assert.AreEqual(96, result.VerticalResolution);
+            Assert.AreEqual(SKColors.Red, result.Bitmap.GetPixel(2, 2));
+
+            result.Bitmap.Dispose();
+        }
+
+        [Test]
         public void SkiaBitmapLoaderReadsResolutionFromJpeg()
         {
             // Load Waterfall.jpg (230 DPI) through SkiaBitmapGraphicsLoader and verify resolution.

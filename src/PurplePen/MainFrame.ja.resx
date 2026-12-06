@@ -640,7 +640,7 @@
     <value>データ交換ファイル(IOF XML)を作成</value>
   </data>
   <data name="openImageDialog.Filter" xml:space="preserve">
-    <value>画像ファイル|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff</value>
+    <value>画像ファイル|*.jpg;*.jpeg;*.gif;*.png;*.bmp;*.tif;*.tiff;*.svg</value>
   </data>
   <data name="saveGpxFileDialog.Filter" xml:space="preserve">
     <value>GPXファイル|*.gpx</value>
@@ -654,10 +654,10 @@
   <data name="addSpecialItemMenu.Text" xml:space="preserve">
     <value>特殊なコース記号を追加(&amp;I)</value>
   </data>
-  <data name="gpsMenu.Text" xml:space="preserve">
-    <value>GPS(&amp;G)</value>
-  </data>
   <data name="ncross.Text" xml:space="preserve">
     <value>特殊なコース記号を追加</value>
+  </data>
+  <data name="gpsMenu.Text" xml:space="preserve">
+    <value>GPS(&amp;G)</value>
   </data>
 </root>

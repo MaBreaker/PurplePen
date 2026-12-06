@@ -1664,6 +1664,12 @@ namespace PurplePen.MapModel
             get { return mmPerPixY; }
         }
 
+        private readonly float rotation;
+        public float Rotation
+        {
+            get { return rotation; }
+        }
+
         // UNDONE: How does Dispose get called on this bitmap?
         IGraphicsBitmap bitmap;
 
@@ -1679,7 +1685,7 @@ namespace PurplePen.MapModel
             get { return sortOrder; }
         }
 
-        public ImageBitmapSymbol(ImageSymDef def, string fileName, PointF location, float mmPerPixX, float mmPerPixY, byte[] embeddedData, bool isVisible, int sortOrder, IFileLoader fileLoader)
+        public ImageBitmapSymbol(ImageSymDef def, string fileName, PointF location, float mmPerPixX, float mmPerPixY, byte[] embeddedData, bool isVisible, int sortOrder, IFileLoader fileLoader, float rotation = 0)
         {
             this.def = def;
             this.isVisible = isVisible; this.sortOrder = sortOrder;
@@ -1688,6 +1694,7 @@ namespace PurplePen.MapModel
             this.mmPerPixX = mmPerPixX; this.mmPerPixY = mmPerPixY;
             this.embeddedData = embeddedData;
             this.fileLoader = fileLoader;
+            this.rotation = rotation;
 
             if (isVisible) {
                 // Try to load the bitmap.
@@ -1701,7 +1708,8 @@ namespace PurplePen.MapModel
 
                 if (bitmap != null) {
                     double width = bitmap.PixelWidth * mmPerPixX, height = bitmap.PixelHeight * mmPerPixY;
-                    boundingBox = new RectangleF((float)(location.X - width / 2), (float)(location.Y - height / 2), (float)width, (float)height);
+                    RectangleF imageBounds = new RectangleF((float)(location.X - width / 2), (float)(location.Y - height / 2), (float)width, (float)height);
+                    boundingBox = Geometry.BoundsOfRotatedRectangle(imageBounds, location, rotation);
                 }
                 else {
                     this.isVisible = false;
@@ -1713,7 +1721,14 @@ namespace PurplePen.MapModel
         {
             get {
                 if (isVisible) {
-                    return SymPath.CreateRectanglePath(boundingBox);
+                    SymPath path = SymPath.CreateRectanglePath(new RectangleF(location.X - bitmap.PixelWidth * mmPerPixX / 2, location.Y - bitmap.PixelHeight * mmPerPixY / 2,
+                        bitmap.PixelWidth * mmPerPixX, bitmap.PixelHeight * mmPerPixY));
+                    if (rotation != 0) {
+                        Matrix matrix = new Matrix();
+                        matrix.RotateAt(rotation, location);
+                        path = path.Transform(matrix);
+                    }
+                    return path;
                 }
                 else {
                     return SymPath.CreateRectanglePath(new RectangleF(location, new SizeF(0, 0)));
@@ -1733,7 +1748,7 @@ namespace PurplePen.MapModel
         {
             return new ImageBitmapSymbol((ImageSymDef)newSymdef, fileName, Geometry.TransformPoint(location, transform), 
                 Geometry.TransformDistance(mmPerPixX, transform), Geometry.TransformDistance(mmPerPixY, transform),
-                embeddedData, isVisible, sortOrder, fileLoader);
+                embeddedData, isVisible, sortOrder, fileLoader, Geometry.TransformAngle(rotation, transform));
         }
 
         public override RectLikeSymbol CloneDetached(SymPath newPath)
@@ -1749,14 +1764,14 @@ namespace PurplePen.MapModel
 
                 return new ImageBitmapSymbol(def, fileName, newLocation, 
                     newMmPerPixelWidth, newMmPerPixelHeight,
-                    embeddedData, isVisible, sortOrder, fileLoader);
+                    embeddedData, isVisible, sortOrder, fileLoader, Geometry.Angle(newPath.Points[0], newPath.Points[1]));
             }
         }
 
         // Determine accurately if this point is within distance of this symbol.
         public override bool HitTest(PointF pointTest, float distanceTest, MapHitTestOptions options, out float actualDistance, out int holeIndex)
         {
-            SymPath symPath = SymPath.CreateRectanglePath(boundingBox);
+            SymPath symPath = Path;
             return SymbolHelpers.HitTestArea(new SymPathWithHoles(symPath, null), pointTest, distanceTest, options, out actualDistance, out holeIndex);
         }
 
@@ -1776,14 +1791,17 @@ namespace PurplePen.MapModel
         public override void Draw(IGraphicsTarget g, SymColor color, RenderOptions renderOpts)
         {
             if (isVisible && def.HasColor(color)) {
-                // Create matrix to flip Y so bitmap is right way around.
+                // Create matrix to flip Y so bitmap is right way around, and apply rotation.
                 Matrix matrix = new Matrix();
                 matrix.Translate(location.X, location.Y);
-                matrix.Scale(1, -1); 
-                matrix.Translate(-location.X, -location.Y);
+                matrix.Scale(1, -1);
+                if (rotation != 0)
+                    matrix.RotateAt(-rotation, new PointF(0, 0));
 
                 g.PushTransform(matrix);
-                g.DrawBitmap(bitmap, boundingBox, BitmapScaling.HighQuality);  // UNDONE: should bitmap scaling mode be customizable?
+                RectangleF imageBounds = new RectangleF(-bitmap.PixelWidth * mmPerPixX / 2, -bitmap.PixelHeight * mmPerPixY / 2,
+                    bitmap.PixelWidth * mmPerPixX, bitmap.PixelHeight * mmPerPixY);
+                g.DrawBitmap(bitmap, imageBounds, BitmapScaling.HighQuality);  // UNDONE: should bitmap scaling mode be customizable?
                 g.PopTransform();
             }
         }
@@ -1792,13 +1810,13 @@ namespace PurplePen.MapModel
         // Highlight the symbol.
         public override void DrawHighlight(IGraphicsTarget g, HighlightOptions options)
         {
-            SymPath path = SymPath.CreateRectanglePath(boundingBox);
+            SymPath path = Path;
             SymbolHelpers.DrawAreaHighlight(g, map, new SymPathWithHoles(path, null), options);
         }
 
         public override RectangleF HighlightBounds(HighlightOptions options)
         {
-            SymPath path = SymPath.CreateRectanglePath(boundingBox);
+            SymPath path = Path;
             return SymbolHelpers.AreaHighlightBounds(new SymPathWithHoles(path, null), options);
         }
 
