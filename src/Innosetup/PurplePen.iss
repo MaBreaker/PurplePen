@@ -731,8 +731,8 @@ ShowLanguageDialog=auto
 ; Sign Setup and the uninstaller, plus every [Files] entry flagged "signonce".
 ; PurplePenSign is not defined here: it has to be configured on the build machine
 ; in the Inno Setup IDE (Tools | Configure Sign Tools...), which ISCC also reads.
-SignTool=PurplePenSign
-SignedUninstaller=yes
+;SignTool=PurplePenSign
+;SignedUninstaller=yes
 
 UninstallDisplayIcon={app}\{#MyAppExeName},0
 
@@ -793,7 +793,11 @@ Source: "dxwebsetup.exe"; Flags: dontcopy noencryption
 ; project's DLL must be added both to the signed entries and to the Excludes list.
 Source: "{#BuildDir}\PurplePen.exe"; DestDir: "{app}"; Flags: ignoreversion signonce
 Source: "{#BuildDir}\Roboto Font Installer.exe"; DestDir: "{app}"; Flags: ignoreversion signonce
+#ifdef VisualStudio
+Source: "{#BuildDir}\win-x64\createdump.exe"; DestDir: "{app}"; Flags: ignoreversion 
+#else
 Source: "{#BuildDir}\createdump.exe"; DestDir: "{app}"; Flags: ignoreversion 
+#endif
 Source: "{#BuildDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion signonce
 Source: "{#BuildDir}\*.config"; DestDir: "{app}"; Flags: ignoreversion 
 Source: "{#BuildDir}\*.json"; DestDir: "{app}"; Flags: ignoreversion 

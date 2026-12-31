@@ -34,8 +34,8 @@ DisableWelcomePage=yes
 ShowLanguageDialog=no
 
 ; Sign Setup and the uninstaller
-SignTool=PurplePenSign
-SignedUninstaller=yes
+;SignTool=PurplePenSign
+;SignedUninstaller=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

@@ -703,13 +703,14 @@ end;
 ; Do not use the same AppId value in installers for other applications.
 ; (To generate a new GUID, click Tools | Generate GUID inside the IDE.)
 ;
-;This is the Main PurplePen App ID.
-;AppId={{347D1E62-7134-4827-9679-4952BEC91C95}
-;This is the Beta App ID:
-AppId={{E0070449-77A7-447C-A377-4A891577DD1E}
+; MyAppId is defined above, with separate values for beta and stable builds. The
+; stable value is the one Purple Pen 3.x used, so stable builds upgrade it in place.
+AppId={{347D1E62-7134-4827-9679-4952BEC91C95}
+;AppId={{E0070449-77A7-447C-A377-4A891577DD1E}
 
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+;JU: Version plus
 AppVerName={#MyAppName} {#MyAppVersion}+StreetO
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
@@ -728,7 +729,10 @@ ChangesAssociations=yes
 DisableProgramGroupPage=yes
 ShowLanguageDialog=auto
 
-;SignTool=signhelper
+; Sign Setup and the uninstaller, plus every [Files] entry flagged "signonce".
+; PurplePenSign is not defined here: it has to be configured on the build machine
+; in the Inno Setup IDE (Tools | Configure Sign Tools...), which ISCC also reads.
+;SignTool=PurplePenSign
 ;SignedUninstaller=yes
 
 UninstallDisplayIcon={app}\{#MyAppExeName},0
@@ -784,39 +788,45 @@ Source: "netcorecheck_x64.exe"; Flags: dontcopy noencryption
 Source: "dxwebsetup.exe"; Flags: dontcopy noencryption
 #endif
 
-Source: "{#BuildDir}\PurplePen.exe"; DestDir: "{app}"; Flags: ignoreversion 
-;Source: "{#BuildDir}\PdfConverter.exe"; DestDir: "{app}"; Flags: ignoreversion 
-#ifndef VisualStudio
+; The binaries built from this repository are signed with our certificate, using
+; signonce so that recompiling without republishing doesn't sign them again.
+; Third-party binaries are installed as their publishers shipped them. A new
+; project's DLL must be added both to the signed entries and to the Excludes list.
+Source: "{#BuildDir}\PurplePen.exe"; DestDir: "{app}"; Flags: ignoreversion signonce 
+Source: "{#BuildDir}\Roboto Font Installer.exe"; DestDir: "{app}"; Flags: ignoreversion signonce
+#ifdef VisualStudio
+Source: "{#BuildDir}\win-x64\createdump.exe"; DestDir: "{app}"; Flags: ignoreversion 
+#else
 Source: "{#BuildDir}\createdump.exe"; DestDir: "{app}"; Flags: ignoreversion 
 #endif
-Source: "{#BuildDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion 
+Source: "{#BuildDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion signonce
 Source: "{#BuildDir}\*.config"; DestDir: "{app}"; Flags: ignoreversion 
 Source: "{#BuildDir}\*.json"; DestDir: "{app}"; Flags: ignoreversion 
 Source: "{#BuildDir}\symbols.xml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#BuildDir}\Samples\*"; DestDir: "{app}\Samples"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\bg\*"; DestDir: "{app}\bg"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\cs\*"; DestDir: "{app}\cs"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\da\*"; DestDir: "{app}\da"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\de\*"; DestDir: "{app}\de"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\es\*"; DestDir: "{app}\es"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\et\*"; DestDir: "{app}\et"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\fi\*"; DestDir: "{app}\fi"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\fr\*"; DestDir: "{app}\fr"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\hu\*"; DestDir: "{app}\hu"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\it\*"; DestDir: "{app}\it"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\ja\*"; DestDir: "{app}\ja"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\nb-NO\*"; DestDir: "{app}\nb-NO"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\nl\*"; DestDir: "{app}\nl"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\nn-NO\*"; DestDir: "{app}\nn-NO"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\pl\*"; DestDir: "{app}\pl"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\pt-BR\*"; DestDir: "{app}\pt-BR"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\pt\*"; DestDir: "{app}\pt"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\ro\*"; DestDir: "{app}\ro"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\sv\*"; DestDir: "{app}\sv"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\tr\*"; DestDir: "{app}\tr"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\uk\*"; DestDir: "{app}\uk"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\zh-CN\*"; DestDir: "{app}\zh-CN"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BuildDir}\zh-TW\*"; DestDir: "{app}\zh-TW"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#BuildDir}\bg\*"; DestDir: "{app}\bg"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\cs\*"; DestDir: "{app}\cs"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\da\*"; DestDir: "{app}\da"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\de\*"; DestDir: "{app}\de"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\es\*"; DestDir: "{app}\es"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\et\*"; DestDir: "{app}\et"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\fi\*"; DestDir: "{app}\fi"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\fr\*"; DestDir: "{app}\fr"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\hu\*"; DestDir: "{app}\hu"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\it\*"; DestDir: "{app}\it"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\ja\*"; DestDir: "{app}\ja"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\nb-NO\*"; DestDir: "{app}\nb-NO"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\nl\*"; DestDir: "{app}\nl"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\nn-NO\*"; DestDir: "{app}\nn-NO"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\pl\*"; DestDir: "{app}\pl"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\pt-BR\*"; DestDir: "{app}\pt-BR"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\pt\*"; DestDir: "{app}\pt"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\ro\*"; DestDir: "{app}\ro"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\sv\*"; DestDir: "{app}\sv"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\tr\*"; DestDir: "{app}\tr"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\uk\*"; DestDir: "{app}\uk"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\zh-CN\*"; DestDir: "{app}\zh-CN"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
+Source: "{#BuildDir}\zh-TW\*"; DestDir: "{app}\zh-TW"; Flags: ignoreversion signonce recursesubdirs createallsubdirs
 
 Source: "{#BuildDir}\fonts\Roboto-Regular.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
 Source: "{#BuildDir}\fonts\Roboto-Bold.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
@@ -827,6 +837,14 @@ Source: "{#BuildDir}\fonts\RobotoCondensed-Bold.ttf"; DestDir: "{app}\fonts"; Fl
 Source: "{#BuildDir}\fonts\RobotoCondensed-Italic.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
 Source: "{#BuildDir}\fonts\RobotoCondensed-BoldItalic.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
 Source: "{#BuildDir}\fonts\texgyrepagella-bolditalic.otf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
+Source: "{#BuildDir}\fonts\Arimo-Regular.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
+Source: "{#BuildDir}\fonts\Arimo-Bold.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
+Source: "{#BuildDir}\fonts\Arimo-Italic.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
+Source: "{#BuildDir}\fonts\Arimo-BoldItalic.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
+Source: "{#BuildDir}\fonts\Tinos-Regular.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
+Source: "{#BuildDir}\fonts\Tinos-Bold.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
+Source: "{#BuildDir}\fonts\Tinos-Italic.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
+Source: "{#BuildDir}\fonts\Tinos-BoldItalic.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion recursesubdirs createallsubdirs 
 
 Source: "{#BuildDir}\fonts\Roboto-Regular.ttf"; DestDir: "{commonfonts}"; FontInstall: "Roboto"; Flags: onlyifdoesntexist uninsneveruninstall 
 Source: "{#BuildDir}\fonts\Roboto-Bold.ttf"; DestDir: "{commonfonts}"; FontInstall: "Roboto Bold"; Flags: onlyifdoesntexist uninsneveruninstall 
