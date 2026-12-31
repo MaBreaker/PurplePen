@@ -24,4 +24,9 @@
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="Tmds.DBus.Protocol" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Cursor images, loaded by AvUtilCursors from avares://AvUtil/Assets/Cursors/. -->
+    <AvaloniaResource Include="Assets\Cursors\*.png" />
+  </ItemGroup>
 </Project>
